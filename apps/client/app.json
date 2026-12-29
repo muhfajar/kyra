@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "KYRA",
+    "slug": "kyra",
+    "scheme": "kyra",
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router"]
+  }
+}

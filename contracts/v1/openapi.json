@@ -1,0 +1,1201 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KYRA online Undercover",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/sessions": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Bootstrap"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/rooms": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Membership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/join": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Membership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Join"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}/start": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Start"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}/self": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Self",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Self"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}/stream": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "WebSocket kyra.v1: PublicFrame then SelfFrame"
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{id}/actions": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bootstrap": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      },
+      "Create": {
+        "type": "object",
+        "required": [
+          "displayName",
+          "game",
+          "wordLocale",
+          "mrWhite"
+        ],
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "game": {
+            "const": "undercover"
+          },
+          "wordLocale": {
+            "enum": [
+              "en",
+              "id"
+            ]
+          },
+          "mrWhite": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Join": {
+        "type": "object",
+        "required": [
+          "displayName",
+          "code"
+        ],
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-HJ-NP-Z2-9]{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Start": {
+        "type": "object",
+        "required": [
+          "expectedRevision"
+        ],
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "required": [
+          "v",
+          "roomId",
+          "seat",
+          "idleSeconds"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "roomId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "idleSeconds": {
+            "const": 3600
+          }
+        },
+        "additionalProperties": false
+      },
+      "Membership": {
+        "type": "object",
+        "required": [
+          "v",
+          "roomId",
+          "revision",
+          "seat",
+          "code"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "seat": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-HJ-NP-Z2-9]{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Receipt": {
+        "type": "object",
+        "required": [
+          "v",
+          "roomId",
+          "revision",
+          "gameId",
+          "accepted"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gameId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepted": {
+            "const": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Room": {
+        "type": "object",
+        "required": [
+          "v",
+          "roomId",
+          "revision",
+          "code",
+          "hostSeat",
+          "settings",
+          "expiresAt",
+          "members",
+          "game"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-HJ-NP-Z2-9]{6}$"
+          },
+          "hostSeat": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "settings": {
+            "type": "object",
+            "required": [
+              "game",
+              "wordLocale",
+              "mrWhite"
+            ],
+            "properties": {
+              "game": {
+                "const": "undercover"
+              },
+              "wordLocale": {
+                "enum": [
+                  "en",
+                  "id"
+                ]
+              },
+              "mrWhite": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "expiresAt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "seat",
+                "displayName",
+                "active"
+              ],
+              "properties": {
+                "seat": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "displayName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "game": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "rulesVersion",
+                  "phase",
+                  "round",
+                  "turnSeat",
+                  "clues",
+                  "ballot",
+                  "reveals",
+                  "winner"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rulesVersion": {
+                    "const": 1
+                  },
+                  "phase": {
+                    "enum": [
+                      "clues",
+                      "discussion",
+                      "vote",
+                      "revote",
+                      "guess",
+                      "finished"
+                    ]
+                  },
+                  "round": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "turnSeat": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "clues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "seat": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "seat",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "ballot": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "candidates": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "cast": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "required": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        },
+                        "required": [
+                          "candidates",
+                          "cast",
+                          "required"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reveals": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "seat": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "role": {
+                          "enum": [
+                            "civilian",
+                            "undercover",
+                            "mrWhite"
+                          ]
+                        },
+                        "round": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "seat",
+                        "role",
+                        "round"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "winner": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "civilian",
+                          "undercover",
+                          "mrWhite"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "endedAt": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "finished"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "endedAt"
+                  ],
+                  "properties": {
+                    "winner": {
+                      "enum": [
+                        "civilian",
+                        "undercover",
+                        "mrWhite"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "endedAt"
+                    ]
+                  },
+                  "properties": {
+                    "winner": {
+                      "const": null
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Self": {
+        "type": "object",
+        "required": [
+          "v",
+          "roomId",
+          "revision",
+          "seat",
+          "card",
+          "hasVoted",
+          "canGuess"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "seat": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "card": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "role",
+                      "word"
+                    ],
+                    "properties": {
+                      "role": {
+                        "enum": [
+                          "civilian",
+                          "undercover"
+                        ]
+                      },
+                      "word": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "role",
+                      "word"
+                    ],
+                    "properties": {
+                      "role": {
+                        "const": "mrWhite"
+                      },
+                      "word": {
+                        "const": null
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasVoted": {
+            "type": "boolean"
+          },
+          "canGuess": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PublicFrame": {
+        "type": "object",
+        "required": [
+          "v",
+          "type",
+          "data"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "room.snapshot"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Room"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SelfFrame": {
+        "type": "object",
+        "required": [
+          "v",
+          "type",
+          "data"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "self.snapshot"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Self"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Ping": {
+        "type": "object",
+        "required": [
+          "v",
+          "type"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "ping"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Pong": {
+        "type": "object",
+        "required": [
+          "v",
+          "type"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "pong"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "v",
+          "requestId",
+          "error"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "INVALID_INPUT",
+                  "TOO_LARGE",
+                  "JSON_REQUIRED",
+                  "SESSION_EXPIRED",
+                  "ORIGIN_DENIED",
+                  "FORBIDDEN",
+                  "ROOM_UNAVAILABLE",
+                  "ROOM_EXPIRED",
+                  "STALE_REVISION",
+                  "KEY_REUSED",
+                  "ROOM_BUSY",
+                  "ROOM_FULL",
+                  "NAME_TAKEN",
+                  "GAME_STARTED",
+                  "PLAYER_COUNT",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "INVALID_PHASE",
+                  "INVALID_TARGET",
+                  "INVALID_CLUE",
+                  "INVALID_GUESS",
+                  "ALREADY_ACTED"
+                ]
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "currentRevision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "STALE_REVISION"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "currentRevision"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "currentRevision"
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Presence": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "type": {
+            "const": "presence.snapshot"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "roomId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "onlineSeats": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "required": [
+              "roomId",
+              "onlineSeats"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "v",
+          "type",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Action": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "clue",
+                  "guess"
+                ]
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "expectedRevision",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "transfer",
+                  "vote"
+                ]
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "targetSeat": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "type",
+              "expectedRevision",
+              "targetSeat"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "advance",
+                  "leave",
+                  "passGuess"
+                ]
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "type",
+              "expectedRevision"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-kyra"
+      }
+    }
+  }
+}

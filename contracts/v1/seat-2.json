@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "type": "self.snapshot",
+  "data": {
+    "v": 1,
+    "roomId": "r_K8n2jQ",
+    "revision": 7,
+    "seat": 2,
+    "card": {
+      "role": "undercover",
+      "word": "Gurun"
+    },
+    "hasVoted": false,
+    "canGuess": false
+  }
+}
