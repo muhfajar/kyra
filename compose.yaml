@@ -1,0 +1,14 @@
+# Optional long-lived development dependencies for a separately launched API.
+services:
+  redis:
+    image: redis:7.2.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:16379:6379"]
+    tmpfs: ["/data"]
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: kyra
+      POSTGRES_PASSWORD: ${KYRA_DEV_PG_PASSWORD:-local-disposable}
+    ports: ["127.0.0.1:15432:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]

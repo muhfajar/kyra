@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "type": "room.snapshot",
+  "data": {
+    "v": 1,
+    "roomId": "r_K8n2jQ",
+    "code": "H7K4TW",
+    "revision": 7,
+    "expiresAt": "2026-12-28T10:30:00Z",
+    "hostSeat": 1,
+    "settings": {
+      "game": "undercover",
+      "wordLocale": "id",
+      "mrWhite": false
+    },
+    "members": [
+      {
+        "seat": 1,
+        "displayName": "Rani",
+        "active": true
+      },
+      {
+        "seat": 2,
+        "displayName": "Dito",
+        "active": true
+      },
+      {
+        "seat": 3,
+        "displayName": "Ayu",
+        "active": true
+      },
+      {
+        "seat": 4,
+        "displayName": "Jo",
+        "active": true
+      },
+      {
+        "seat": 5,
+        "displayName": "Eka",
+        "active": true
+      },
+      {
+        "seat": 6,
+        "displayName": "Rio",
+        "active": true
+      }
+    ],
+    "game": {
+      "id": "g_X7Da",
+      "rulesVersion": 1,
+      "phase": "clues",
+      "round": 1,
+      "turnSeat": 1,
+      "clues": [],
+      "ballot": null,
+      "reveals": [],
+      "winner": null
+    }
+  }
+}

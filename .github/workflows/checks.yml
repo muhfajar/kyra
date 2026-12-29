@@ -1,0 +1,31 @@
+name: KYRA Undercover
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@12.4.2
+      - run: sudo apt-get update && sudo apt-get install -y redis-server postgresql postgresql-client
+      - run: make bootstrap
+      - run: make check
+      - run: make parity
+      - run: make integration
+      - run: cd apps/client && pnpm exec playwright install --with-deps chromium
+      - run: make offline
+      - run: make native
+      - run: make slice
+      - run: make smoke

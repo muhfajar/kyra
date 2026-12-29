@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "type": "self.snapshot",
+  "data": {
+    "v": 1,
+    "roomId": "r_K8n2jQ",
+    "revision": 7,
+    "seat": 1,
+    "card": {
+      "role": "civilian",
+      "word": "Pantai"
+    },
+    "hasVoted": false,
+    "canGuess": false
+  }
+}
