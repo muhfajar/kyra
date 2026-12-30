@@ -86,7 +86,7 @@ make demo
 |`make native`|Expo production bundle exports for Android and iOS|
 |`make release`|Isolated Compose test of HTTPS, WSS, restart, cached client and complete Redis loss|
 |`make load`|Five simultaneous 12-seat rooms, reconnects and burst voting on a disposable server|
-|`make audit`|Production npm advisory check and Go reachability scan|
+|`make audit`|Full npm advisory check including build and test dependencies and Go reachability scan|
 |`make web`|Expo export into apps/client/dist|
 
 The automated slice creates synthetic local screenshots in .local/screens. Do not capture real player data. [OpenAPI and JSON Schema](contracts/v1/openapi.json) cover the implemented v1 subset. See [M2 implementation and privacy notes](docs/online.md) for tests, release checks, expiry and observability.

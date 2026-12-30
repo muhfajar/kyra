@@ -48,5 +48,5 @@ release:
 	docker compose build
 	node tests/e2e/release.mjs
 audit:
-	cd apps/client && pnpm audit --prod
+	cd apps/client && pnpm audit
 	cd services/api && go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
