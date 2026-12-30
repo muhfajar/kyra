@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"golang.org/x/text/unicode/norm"
+	"kyra/internal/catalog"
 	"kyra/internal/undercover"
 	"math/big"
 	"strings"
@@ -17,9 +18,10 @@ const prefix = "ky:v1:"
 const cookie = "__Host-kyra"
 
 type settings struct {
-	Game   string `json:"game"`
-	Locale string `json:"wordLocale"`
-	White  bool   `json:"mrWhite"`
+	Game       string   `json:"game"`
+	Locale     string   `json:"wordLocale"`
+	White      bool     `json:"mrWhite"`
+	Categories []string `json:"categories,omitempty"`
 }
 type member struct {
 	Seat   int    `json:"seat"`
@@ -59,6 +61,7 @@ type self struct {
 
 // Only view and self cross the wire. Storage has a separate ownership map.
 type room struct {
+	HardEnd  time.Time
 	Public   view
 	Owners   map[string]int
 	NextSeat int
@@ -74,7 +77,10 @@ type intent struct {
 	Settings   settings
 	Revision   int
 }
-type DealSource func(int, string) ([]int, undercover.Pair)
+type DealSource struct {
+	packs catalog.Packs
+	draw  func(int, []undercover.Pair) ([]int, undercover.Pair)
+}
 
 func id() string { var b [16]byte; rand.Read(b[:]); return hex.EncodeToString(b[:]) }
 func draw(n int) int {
@@ -91,12 +97,8 @@ func code() string {
 	}
 	return string(b[:])
 }
-func PackDeal(packs map[string][]undercover.Pair) DealSource {
-	return func(n int, locale string) ([]int, undercover.Pair) {
-		pairs := packs[locale]
-		if len(pairs) == 0 {
-			return nil, undercover.Pair{}
-		}
+func PackDeal(packs catalog.Packs) DealSource {
+	return DealSource{packs: packs, draw: func(n int, pairs []undercover.Pair) ([]int, undercover.Pair) {
 		order := make([]int, n)
 		for i := range order {
 			order[i] = i + 1
@@ -106,7 +108,7 @@ func PackDeal(packs map[string][]undercover.Pair) DealSource {
 			order[i], order[j] = order[j], order[i]
 		}
 		return order, pairs[draw(len(pairs))]
-	}
+	}}
 }
 func name(s string) string {
 	if strings.IndexFunc(s, func(r rune) bool { return unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control) }) >= 0 {

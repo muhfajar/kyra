@@ -1,3 +1,4 @@
+import { allowed, chooseCategories, selected } from "./categories.mjs";
 import { automate, play } from "./round.mjs";
 import { validate } from "../contracts.mjs";
 import { createRequire } from "node:module";
@@ -77,6 +78,8 @@ async function smoke() {
   const host = await windowFor("a");
   await host.el("create").click();
   await host.el("name").fill("Host");
+  await chooseCategories(host.page, "submit", "id");
+  await host.el("categories-done").click();
   await host.el("submit").click();
   const code = await host.el("code").innerText();
   const path = "/api/v1/rooms/" + host.frames[0].data.roomId + "/self";
@@ -88,6 +91,14 @@ async function smoke() {
     await w.el("room-code").fill(code);
     await w.el("submit").click();
     await w.el("code").waitFor();
+    assert.deepEqual(
+      w.frames.find((f) => f.type === "room.snapshot").data.settings.categories,
+      selected,
+    );
+    assert.equal(
+      await w.el("lobby-categories").innerText(),
+      await host.el("lobby-categories").innerText(),
+    );
     players.push(w);
   }
   await host.el("start").click();
@@ -100,6 +111,14 @@ async function smoke() {
   assert.equal(cards.filter((c) => c.role === "civilian").length, 5);
   assert.equal(cards.filter((c) => c.role === "undercover").length, 1);
   assert.equal(new Set(cards.map((c) => c.word)).size, 2);
+  assert.ok(
+    allowed("id").some((pair) =>
+      cards.every((card) => pair[card.role] === card.word),
+    ),
+  );
+  console.log(
+    "PASS host category selection, guest settings, and filtered private deal",
+  );
   assert.equal(await host.el("word").innerText(), cards[0].word);
   for (const w of players) await w.el("table").click();
   const spy = cards.findIndex((c) => c.role === "undercover") + 1;

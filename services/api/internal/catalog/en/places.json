@@ -1,0 +1,17 @@
+[
+  {"civilian": "Market", "undercover": "Mall"},
+  {"civilian": "Library", "undercover": "Bookstore"},
+  {"civilian": "Cinema", "undercover": "Theater"},
+  {"civilian": "Airport", "undercover": "Station"},
+  {"civilian": "Hotel", "undercover": "Apartment"},
+  {"civilian": "Zoo", "undercover": "Aquarium"},
+  {"civilian": "Museum", "undercover": "Gallery"},
+  {"civilian": "Hospital", "undercover": "Clinic"},
+  {"civilian": "School", "undercover": "University"},
+  {"civilian": "Bakery", "undercover": "Cafe"},
+  {"civilian": "Playground", "undercover": "Theme park"},
+  {"civilian": "Palace", "undercover": "Castle"},
+  {"civilian": "Pharmacy", "undercover": "Health clinic"},
+  {"civilian": "Factory", "undercover": "Warehouse"},
+  {"civilian": "Stadium", "undercover": "Arena"}
+]

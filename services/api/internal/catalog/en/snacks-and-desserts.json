@@ -1,0 +1,16 @@
+[
+  {"civilian": "Ice cream", "undercover": "Pudding"},
+  {"civilian": "Pancake", "undercover": "Waffle"},
+  {"civilian": "Donut", "undercover": "Bagel"},
+  {"civilian": "Cookie", "undercover": "Brownie"},
+  {"civilian": "Cake", "undercover": "Pie"},
+  {"civilian": "Popcorn", "undercover": "Chips"},
+  {"civilian": "Croissant", "undercover": "Toast"},
+  {"civilian": "Candy", "undercover": "Gum"},
+  {"civilian": "Cupcake", "undercover": "Muffin"},
+  {"civilian": "Pretzel", "undercover": "Cracker"},
+  {"civilian": "Caramel", "undercover": "Toffee"},
+  {"civilian": "Marshmallow", "undercover": "Cotton candy"},
+  {"civilian": "Churros", "undercover": "Funnel cake"},
+  {"civilian": "Cheesecake", "undercover": "Tiramisu"}
+]

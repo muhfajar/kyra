@@ -1,106 +1,108 @@
-// Package catalog validates immutable embedded word packs. SQL receives only release metadata.
+// Package catalog validates the same category files that Metro bundles offline.
 package catalog
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
-	"database/sql"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
-	_ "github.com/lib/pq"
+	"io"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+
 	"kyra/internal/undercover"
-	"time"
 )
 
-//go:embed *.json 001.sql
+//go:embed en/*.json id/*.json
 var files embed.FS
 
-type pack struct {
-	pairs  []undercover.Pair
-	digest [32]byte
-}
+//go:embed packs.lock
+var manifest []byte
 
 var invalid = errors.New("catalog compatibility check failed")
-var locales = []string{"id", "en"}
+var category = regexp.MustCompile(`^[a-z]+(-[a-z]+)*\.json$`)
 
-func decode(data []byte) (pack, error) {
+func decode(data []byte, seen map[string]bool) ([]undercover.Pair, error) {
 	var pairs []undercover.Pair
-	if json.Unmarshal(data, &pairs) != nil || len(pairs) < 20 {
-		return pack{}, invalid
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&pairs) != nil || len(pairs) == 0 || dec.Decode(new(any)) != io.EOF {
+		return nil, invalid
 	}
-	seen := map[string]bool{}
 	for _, pair := range pairs {
 		for _, word := range []string{pair.Civilian, pair.Undercover} {
 			key := undercover.Compare(word)
 			if key == "" || seen[key] || undercover.Text(word, 64) != word {
-				return pack{}, invalid
+				return nil, invalid
 			}
 			seen[key] = true
 		}
 	}
-	return pack{pairs, sha256.Sum256(data)}, nil
-}
-func embedded(locale string) (pack, error) {
-	if locale != "id" && locale != "en" {
-		return pack{}, invalid
-	}
-	b, err := files.ReadFile(locale + ".json")
-	if err != nil {
-		return pack{}, invalid
-	}
-	return decode(b)
+	return pairs, nil
 }
 
-func Load(url string, migrate bool) (map[string][]undercover.Pair, error) {
-	if url == "" {
-		return nil, invalid
+type Packs map[string]map[string][]undercover.Pair
+
+// Omitted selection includes all categories. Never widen an invalid selection.
+func (p Packs) Pool(locale string, selected []string) []undercover.Pair {
+	groups := p[locale]
+	if selected == nil {
+		selected = slices.Sorted(maps.Keys(groups))
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
-	defer cancel()
-	db, err := sql.Open("postgres", url)
-	if err != nil {
-		return nil, invalid
-	}
-	defer db.Close()
-	tx, err := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: !migrate, Isolation: sql.LevelRepeatableRead})
-	if err != nil {
-		return nil, invalid
-	}
-	defer tx.Rollback()
-	if migrate {
-		ddl, _ := files.ReadFile("001.sql")
-		if _, err = tx.ExecContext(ctx, string(ddl)); err != nil {
-			return nil, invalid
+	seen := make(map[string]bool, len(selected))
+	var pairs []undercover.Pair
+	for _, slug := range selected {
+		if seen[slug] || len(groups[slug]) == 0 {
+			return nil
 		}
-		if _, err = tx.ExecContext(ctx, "INSERT INTO rules_release(version) VALUES ($1) ON CONFLICT DO NOTHING", 1); err != nil {
-			return nil, invalid
-		}
+		seen[slug] = true
+		pairs = append(pairs, groups[slug]...)
 	}
-	result := map[string][]undercover.Pair{}
-	for i, locale := range locales {
-		p, err := embedded(locale)
+	return pairs
+}
+
+func Load() (Packs, error) { return load(manifest) }
+
+func load(lock []byte) (Packs, error) {
+	var digests map[string]string
+	if json.Unmarshal(lock, &digests) != nil {
+		return nil, invalid
+	}
+	result := Packs{}
+	for _, locale := range []string{"en", "id"} {
+		entries, err := files.ReadDir(locale)
 		if err != nil {
 			return nil, invalid
 		}
-		if migrate {
-			ids := []string{"aaede702-cb25-4caf-b429-cfa6c50f15ba", "8bb97da1-244d-492c-93ee-cb22744b5670"}
-			_, err = tx.ExecContext(ctx, `INSERT INTO pack_release(pack_id,rules_version,locale,release_no,artifact_sha256,pair_count,active)
-    VALUES ($1,$2,$3,$4,$5,$6,true) ON CONFLICT (rules_version,locale,release_no) DO NOTHING`, ids[i], 1, locale, 1, p.digest[:], len(p.pairs))
+		result[locale] = map[string][]undercover.Pair{}
+		seen := map[string]bool{}
+		// ReadDir sorts by filename. Category size never affects the odds per pair.
+		for _, entry := range entries {
+			if !category.MatchString(entry.Name()) {
+				return nil, invalid
+			}
+			name := locale + "/" + entry.Name()
+			raw, err := files.ReadFile(name)
+			digest := sha256.Sum256(raw)
+			if err != nil || hex.EncodeToString(digest[:]) != digests[name] {
+				return nil, invalid
+			}
+			delete(digests, name)
+			pairs, err := decode(raw, seen)
 			if err != nil {
 				return nil, invalid
 			}
+			result[locale][strings.TrimSuffix(entry.Name(), ".json")] = pairs
 		}
-		var digest []byte
-		var count, release int
-		err = tx.QueryRowContext(ctx, "SELECT artifact_sha256,pair_count,release_no FROM pack_release WHERE rules_version=$1 AND locale=$2 AND active", 1, locale).Scan(&digest, &count, &release)
-		if err != nil || release != 1 || !bytes.Equal(p.digest[:], digest) || count != len(p.pairs) {
+		if len(result.Pool(locale, nil)) < 20 {
 			return nil, invalid
 		}
-		result[locale] = p.pairs
 	}
-	if tx.Commit() != nil {
+	if len(digests) != 0 {
 		return nil, invalid
 	}
 	return result, nil

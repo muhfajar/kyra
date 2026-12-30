@@ -18,7 +18,7 @@ func TestHeartbeatRepairsMissedHintAndRevokesExpiredSession(t *testing.T) {
 	if err := s.db.Set(ctx, prefix+"session:"+sid, encode(session{}), time.Hour).Err(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.commit(ctx, sid, id(), "create", "", intent{Name: "Host", Settings: settings{"undercover", "en", false}}); err != nil {
+	if _, err := s.commit(ctx, sid, id(), "create", "", intent{Name: "Host", Settings: settings{Game: "undercover", Locale: "en", White: false}}); err != nil {
 		t.Fatal(err)
 	}
 	a, _ := s.identity(ctx, sid)

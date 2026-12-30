@@ -1,0 +1,18 @@
+[
+  {"civilian": "Bakso", "undercover": "Soto"},
+  {"civilian": "Burger", "undercover": "Roti lapis"},
+  {"civilian": "Martabak telur", "undercover": "Martabak manis"},
+  {"civilian": "Mi ayam", "undercover": "Kwetiau"},
+  {"civilian": "Nasi goreng", "undercover": "Bubur ayam"},
+  {"civilian": "Lemper", "undercover": "Lumpia"},
+  {"civilian": "Siomay", "undercover": "Batagor"},
+  {"civilian": "Sate", "undercover": "Rendang"},
+  {"civilian": "Telur dadar", "undercover": "Telur ceplok"},
+  {"civilian": "Tahu", "undercover": "Tempe"},
+  {"civilian": "Kebab", "undercover": "Risoles"},
+  {"civilian": "Gulai", "undercover": "Opor ayam"},
+  {"civilian": "Ikan bakar", "undercover": "Ikan goreng"},
+  {"civilian": "Ayam bakar", "undercover": "Ayam geprek"},
+  {"civilian": "Gado-gado", "undercover": "Ketoprak"},
+  {"civilian": "Perkedel", "undercover": "Kentang goreng"}
+]

@@ -124,7 +124,7 @@ func (s *Server) reconcile(ctx context.Context, rid string, now time.Time) error
 					if slices.Contains(online, m.Seat) {
 						r.Public.Host = m.Seat
 						r.Public.Rev++
-						p.SetArgs(ctx, key, encode(r), redis.SetArgs{ExpireAt: r.Public.Expiry})
+						p.Set(ctx, key, encode(r), redis.KeepTTL)
 						p.Del(ctx, absence)
 						changed = true
 						break

@@ -20,6 +20,29 @@ export const validate = Object.fromEntries(
     }),
   ]),
 );
+const create = {
+  displayName: "Host",
+  game: "undercover",
+  wordLocale: "en",
+  mrWhite: false,
+};
+assert.ok(validate.Create(create));
+assert.ok(
+  validate.Create({
+    ...create,
+    categories: ["animals", "fruit-and-vegetables"],
+  }),
+);
+for (const categories of [
+  [],
+  null,
+  ["music", "music"],
+  ["../music"],
+  "animals",
+]) {
+  assert.ok(!validate.Create({ ...create, categories }));
+}
+assert.ok(!validate.Start({ expectedRevision: 6, categories: ["animals"] }));
 const pub = read("public");
 assert.ok(validate.PublicFrame(pub));
 for (const seat of [1, 2]) {

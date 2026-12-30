@@ -19,17 +19,21 @@ import (
 )
 
 type Server struct {
-	db      *redis.Client
-	origin  string
-	key     []byte
-	deal    DealSource
-	newCode func() string
-	mu      sync.Mutex
-	subs    map[string]map[chan struct{}]bool
+	db          *redis.Client
+	connections map[string]int
+	stop        chan struct{}
+	stats       monitor
+	autoKey     bool
+	origin      string
+	key         []byte
+	deal        DealSource
+	newCode     func() string
+	mu          sync.Mutex
+	subs        map[string]map[chan struct{}]bool
 }
 
 func New(db *redis.Client, origin string, key []byte, deal DealSource) *Server {
-	return &Server{db: db, origin: origin, key: key, deal: deal, newCode: code, subs: make(map[string]map[chan struct{}]bool)}
+	return &Server{connections: map[string]int{}, stop: make(chan struct{}), db: db, origin: origin, key: key, deal: deal, newCode: code, subs: make(map[string]map[chan struct{}]bool)}
 }
 
 var uuid = regexp.MustCompile("^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$")
@@ -45,6 +49,7 @@ func (s *Server) Handler(web string) http.Handler {
 	} {
 		method, route, _ := strings.Cut(path, " ")
 		mux.HandleFunc(method+" /api/v1"+route, func(w http.ResponseWriter, r *http.Request) {
+			started := time.Now()
 			ctx, finish := operation(r.Context(), op)
 			r = r.WithContext(ctx)
 			w.Header().Set("Cache-Control", "no-store")
@@ -53,13 +58,16 @@ func (s *Server) Handler(web string) http.Handler {
 			if err != nil {
 				result = reject(w, err)
 			}
+			if r.Method == "POST" {
+				s.stats.record(started, false, result == string(unavailable))
+			}
 			finish(result)
 		})
 	}
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/peek.svg", http.StatusFound) })
 	mux.Handle("/", http.FileServer(http.Dir(web)))
-	return mux
+	return s.protect(mux)
 }
 func send(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -71,14 +79,17 @@ func reject(w http.ResponseWriter, err error) string {
 	if !errors.As(err, &f) {
 		f = unavailable
 	}
-	status := map[failure]int{expired: 401, missing: 404, "ROOM_EXPIRED": 410, "FORBIDDEN": 403, "ORIGIN_DENIED": 403, "INVALID_INPUT": 400, "TOO_LARGE": 413, "JSON_REQUIRED": 415, "PLAYER_COUNT": 422, "INVALID_TARGET": 422, "INVALID_CLUE": 422, "INVALID_GUESS": 422, unavailable: 503}[f]
+	status := map[failure]int{limited: 429, expired: 401, missing: 404, "ROOM_EXPIRED": 410, "FORBIDDEN": 403, "ORIGIN_DENIED": 403, "INVALID_INPUT": 400, "TOO_LARGE": 413, "JSON_REQUIRED": 415, "PLAYER_COUNT": 422, "INVALID_TARGET": 422, "INVALID_CLUE": 422, "INVALID_GUESS": 422, unavailable: 503}[f]
 	if status == 0 {
 		status = 409
+	}
+	if status == 429 {
+		w.Header().Set("Retry-After", "60")
 	}
 	if status == 503 {
 		w.Header().Set("Retry-After", "1")
 	}
-	detail := map[string]any{"code": f, "retryable": status == 503}
+	detail := map[string]any{"code": f, "retryable": status == 503 || status == 429}
 	var stale staleRevision
 	if errors.As(err, &stale) {
 		detail["currentRevision"] = int(stale)
@@ -100,10 +111,10 @@ func parse(r *http.Request, op string) (intent, error) {
 	if len(b) > 4096 {
 		return in, failure("TOO_LARGE")
 	}
-	// All v1 request bodies are flat. Decode exact keys, including duplicates.
+	// Decode exact v1 request keys, rejecting duplicate and unknown fields.
 	fields := map[string]map[string]any{
 		"session": {},
-		"create":  {"displayName": &in.Name, "game": &in.Settings.Game, "wordLocale": &in.Settings.Locale, "mrWhite": &in.Settings.White},
+		"create":  {"displayName": &in.Name, "game": &in.Settings.Game, "wordLocale": &in.Settings.Locale, "mrWhite": &in.Settings.White, "categories": &in.Settings.Categories},
 		"join":    {"displayName": &in.Name, "code": &in.Code},
 		"start":   {"expectedRevision": &in.Revision},
 	}[op]
@@ -144,6 +155,10 @@ func parse(r *http.Request, op string) (intent, error) {
 		}
 		delete(fields, key)
 	}
+	// An omitted selection preserves the v1 all-categories default.
+	if op == "create" {
+		delete(fields, "categories")
+	}
 	if t, _ := d.Token(); t != json.Delim('}') || len(fields) != 0 {
 		return in, invalid
 	}
@@ -174,7 +189,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request, op string) error
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
 	defer cancel()
 	if op == "live" || op == "ready" {
-		if op == "ready" && s.db.Ping(ctx).Err() != nil {
+		if op == "ready" && !s.ready(ctx) {
 			return unavailable
 		}
 		send(w, 200, map[string]string{"status": "ok"})
@@ -191,11 +206,14 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request, op string) error
 	if (r.Method == "POST" || op == "stream") && r.Header.Get("Origin") != s.origin {
 		return failure("ORIGIN_DENIED")
 	}
+	key := strings.ToLower(r.Header.Get("Idempotency-Key"))
+	if r.Method == "POST" && !uuid.MatchString(key) {
+		return failure("INVALID_INPUT")
+	}
+	if err := s.limit(ctx, r, sid, op); err != nil {
+		return err
+	}
 	if r.Method == "POST" {
-		key := strings.ToLower(r.Header.Get("Idempotency-Key"))
-		if !uuid.MatchString(key) {
-			return failure("INVALID_INPUT")
-		}
 		in, err := parse(r, op)
 		if err != nil {
 			return err
@@ -203,12 +221,15 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request, op string) error
 		if op == "session" {
 			a, err := s.identity(ctx, sid)
 			if errors.Is(err, expired) {
+				if s.autoKey && !s.ready(ctx) {
+					return unavailable
+				}
 				raw := id() + id()
 				sid = s.digest(raw)
-				if err = s.db.Set(ctx, prefix+"session:"+sid, encode(session{}), time.Hour).Err(); err != nil {
+				if err = s.db.Set(ctx, prefix+"session:"+sid, encode(session{}), sessionLifetime).Err(); err != nil {
 					return err
 				}
-				http.SetCookie(w, &http.Cookie{Name: cookie, Value: raw, Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, Path: "/"})
+				http.SetCookie(w, &http.Cookie{Name: cookie, Value: raw, MaxAge: int(sessionLifetime.Seconds()), Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, Path: "/"})
 			} else if err != nil {
 				return err
 			}
@@ -222,7 +243,14 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request, op string) error
 					return err
 				}
 			}
-			send(w, 200, map[string]any{"v": 1, "roomId": active, "seat": seat, "idleSeconds": 3600})
+			ttl, err := s.db.PTTL(ctx, prefix+"session:"+sid).Result()
+			if err != nil {
+				return err
+			}
+			if ttl <= 0 {
+				return expired
+			}
+			send(w, 200, map[string]any{"v": 1, "roomId": active, "seat": seat, "idleSeconds": int((ttl + time.Second - 1) / time.Second)})
 			return nil
 		}
 		if sid == "" {

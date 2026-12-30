@@ -1,0 +1,13 @@
+[
+  {"civilian": "Coffee", "undercover": "Tea"},
+  {"civilian": "Milk", "undercover": "Yogurt"},
+  {"civilian": "Juice", "undercover": "Smoothie"},
+  {"civilian": "Lemonade", "undercover": "Iced tea"},
+  {"civilian": "Cocoa", "undercover": "Milkshake"},
+  {"civilian": "Soda", "undercover": "Sparkling water"},
+  {"civilian": "Cappuccino", "undercover": "Latte"},
+  {"civilian": "Espresso", "undercover": "Americano"},
+  {"civilian": "Bubble tea", "undercover": "Iced latte"},
+  {"civilian": "Green tea", "undercover": "Matcha"},
+  {"civilian": "Sports drink", "undercover": "Energy drink"}
+]

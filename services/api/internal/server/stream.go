@@ -25,6 +25,10 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, sid, rid string)
 	if !slices.Contains(websocket.Subprotocols(r), "kyra.v1") {
 		return failure("INVALID_INPUT")
 	}
+	if !s.acquire(sid) {
+		return limited
+	}
+	defer s.release(sid)
 	upgrade := websocket.Upgrader{Subprotocols: []string{"kyra.v1"}, CheckOrigin: func(r *http.Request) bool { return r.Header.Get("Origin") == s.origin }}
 	conn, err := upgrade.Upgrade(w, r, nil)
 	if err != nil {
@@ -62,18 +66,20 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, sid, rid string)
 	go func() {
 		defer close(done)
 		conn.SetReadLimit(256)
+		var lastPing time.Time
 		for {
 			conn.SetReadDeadline(time.Now().Add(50 * time.Second))
 			kind, data, err := conn.ReadMessage()
 			if err != nil {
 				return
 			}
-			if kind != websocket.TextMessage || string(data) != `{"v":1,"type":"ping"}` {
+			if time.Since(lastPing) < 250*time.Millisecond || kind != websocket.TextMessage || string(data) != `{"v":1,"type":"ping"}` {
 				conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(1008, ""), time.Now().Add(time.Second))
 				return
 			}
 			select {
 			case ping <- struct{}{}:
+				lastPing = time.Now()
 			default:
 			}
 		}
@@ -120,7 +126,9 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, sid, rid string)
 		}
 		conn.SetWriteDeadline(time.Now().Add(4 * time.Second))
 		write := func(data any) error {
+			started := time.Now()
 			err := conn.WriteJSON(data)
+			s.stats.record(started, true, err != nil)
 			if err != nil {
 				events.Add(r.Context(), 1, deliveryEvent)
 			}
@@ -146,6 +154,9 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, sid, rid string)
 		}
 		pong = false
 		select {
+		case <-s.stop:
+			conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(1012, ""), time.Now().Add(time.Second))
+			return nil
 		case <-done:
 			return nil
 		case <-dirty:

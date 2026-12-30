@@ -1,0 +1,17 @@
+[
+  {"civilian": "Sendok", "undercover": "Garpu"},
+  {"civilian": "Blender", "undercover": "Mikser"},
+  {"civilian": "Ceret", "undercover": "Teko"},
+  {"civilian": "Kompor", "undercover": "Oven"},
+  {"civilian": "Kulkas", "undercover": "Kotak es"},
+  {"civilian": "Mangkuk", "undercover": "Piring"},
+  {"civilian": "Gelas", "undercover": "Cangkir"},
+  {"civilian": "Pisau", "undercover": "Gunting"},
+  {"civilian": "Wajan", "undercover": "Panci"},
+  {"civilian": "Saringan", "undercover": "Parutan"},
+  {"civilian": "Centong", "undercover": "Sutil"},
+  {"civilian": "Pengocok telur", "undercover": "Penggilas adonan"},
+  {"civilian": "Pemanggang roti", "undercover": "Microwave"},
+  {"civilian": "Stoples", "undercover": "Botol"},
+  {"civilian": "Bak cuci piring", "undercover": "Rak piring"}
+]

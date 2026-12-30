@@ -25,11 +25,11 @@ P0 blocks the owning milestone. P1 is committed release work that may move withi
 |Go reducer|6–12 × White on/off, role counts, invalid moves, ties, guess precedence, one finish, invariants|Table tests and fuzz seeds, no transport imports|
 |TS reducer|Identical vectors, frozen previous state, local shuffle bounds, offline-only dependency graph|Canonical diff and generated trace summary|
 |HTTP and WS|Validate requests and both projections, invalid origins, member isolation, duplicate keys, retries and out-of-order updates|Contract checks plus synthetic frame allowlist assertions|
-|Real services|Actual Redis expiry, WATCH contention, code collisions, restart, orphan cleanup, DB constraints and migration|Isolated integration job, Go race detector, controlled time tests plus real TTL smoke|
+|Real services|Actual Redis expiry, WATCH contention, code collisions, restart, orphan cleanup, hard session cap and release digests|Isolated integration job, Go race detector, controlled time tests plus real TTL smoke|
 |UI|Role concealment, pass screens, spectator controls, double submits, empty states and localization|Component tests and keyboard review|
 |Browser|Chromium, Firefox and WebKit, mobile viewport and desktop. Check install on a physical supported mobile browser.|M1 on every PR, full journeys nightly and before release|
 |Offline|Warm installation, then cold browser restart offline, no session or API calls, cache update and history eviction|Network assertions, cache inventory and completed game|
-|Release|Concurrent commands, slow consumers, lost hints, process death, Redis loss, migration and rollback|Staging report with build IDs, synthetic metrics and recovery times|
+|Release|Concurrent commands, slow consumers, lost hints, process death, Redis loss, upgrade and rollback|Staging report with build IDs, synthetic metrics and recovery times|
 
 For an online end-to-end run, join six independent users, complete a clue cycle, transfer host, test a rejected guest advance, trigger a tie and revote, reconnect before voting and finish. Repeat at 12 players and exercise White correct, wrong and pass outcomes. Assert eliminated seats cannot participate. Test expiry at 1,799 and 1,800 seconds with a fake clock. Preserve only sanitized assertions. No production payloads or screenshots containing real player information in CI.
 
@@ -59,7 +59,7 @@ Initial targets are hypotheses for sizing. Simulate 100 rooms of 12 sockets for 
 |Redis memory above 75% for 10 min or cleanup overdue by 60 s|Inspect expiry worker and aggregate key counts. Limit new rooms before exhaustion. Never dump values.|
 |Collector unavailable for 5 min|Inspect exporter drops and restart collector independently. Keep games running.|
 
-**Deploy** — build immutable web assets and Go image, verify dependency checks and pack digests, run additive migrations, verify readiness and publish compatible clients. Use one active socket owner. Stop new admissions, drain requests and close sockets with 1012 before switching Go versions. Keep Redis deadlines intact. Check synthetic create/join/start and offline launch after each change. Monitor for at least 30 minutes. For incompatibility keep the previous server until active games finish or expire. Never silently reinterpret live rules. Restore previous compatible image and shell on failure, keep old asset URLs valid, verify reconnect and avoid destructive down migrations.
+**Deploy** — build immutable web assets and Go image, verify dependency checks and pack digests, check Redis compatibility, verify readiness and publish compatible clients. Use one active socket owner. Stop new admissions, drain requests and close sockets with 1012 before switching Go versions. Keep Redis deadlines intact. Check synthetic create/join/start and offline launch after each change. Monitor for at least 30 minutes. For incompatibility keep the previous server until active games finish or expire. Never silently reinterpret live rules. Restore previous compatible image and shell on failure, keep old asset URLs valid, verify reconnect and never recreate expired data.
 
 ## Definition of Done
 

@@ -50,7 +50,7 @@ func telemetry(ctx context.Context) error {
 	r := resource.NewWithAttributes("", attribute.String("service.name", "kyra"))
 	traces := []sdktrace.TracerProviderOption{sdktrace.WithResource(r)}
 	metrics := []sdkmetric.Option{sdkmetric.WithResource(r)}
-	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(error) { slog.Warn("telemetry delivery failed") }))
+	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(error) { telemetryFailure.Store(time.Now().Unix()); slog.Warn("telemetry delivery failed") }))
 	if os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") != "" {
 		te, err := otlptracehttp.New(ctx, otlptracehttp.WithTimeout(2*time.Second))
 		if err != nil {

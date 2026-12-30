@@ -1,0 +1,14 @@
+[
+  {"civilian": "Kamera", "undercover": "Teropong"},
+  {"civilian": "Ponsel", "undercover": "Tablet"},
+  {"civilian": "Tetikus", "undercover": "Papan ketik"},
+  {"civilian": "Mikrofon", "undercover": "Pengeras suara"},
+  {"civilian": "Radio", "undercover": "Televisi"},
+  {"civilian": "Baterai", "undercover": "Pengisi daya"},
+  {"civilian": "Laptop", "undercover": "Komputer meja"},
+  {"civilian": "Proyektor", "undercover": "Monitor"},
+  {"civilian": "Printer", "undercover": "Pemindai"},
+  {"civilian": "Headphone", "undercover": "Earbud"},
+  {"civilian": "Router", "undercover": "Modem"},
+  {"civilian": "Flashdisk", "undercover": "Kartu memori"}
+]

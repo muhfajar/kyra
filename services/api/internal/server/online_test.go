@@ -1,9 +1,11 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"kyra/internal/catalog"
 	"slices"
 	"strings"
 	"testing"
@@ -112,7 +114,7 @@ func TestDeadlineAndRecycledCode(t *testing.T) {
 func TestBallotConflictAndTerminalReplay(t *testing.T) {
 	s := testServer(t)
 	ctx := t.Context()
-	s.deal = func(n int, l string) ([]int, undercover.Pair) {
+	s.deal.draw = func(n int, _ []undercover.Pair) ([]int, undercover.Pair) {
 		return []int{2, 6, 1, 3, 4, 5}, undercover.Pair{Civilian: "SECRET_A", Undercover: "SECRET_B"}
 	}
 	host, v := create(t, s)
@@ -191,4 +193,58 @@ func TestBallotConflictAndTerminalReplay(t *testing.T) {
 	if _, err := s.commit(context.Background(), host, id(), "action", v.ID, intent{Kind: "clue", Revision: 21, Text: "late"}); err != failure("INVALID_PHASE") {
 		t.Fatal(err)
 	}
+}
+
+func TestCategoryRoom(t *testing.T) {
+	s := testServer(t)
+	packs, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.deal = PackDeal(packs)
+	ctx := t.Context()
+	host := player(t, s)
+	createRoom := func(key string, categories []string) (receipt, error) {
+		return s.commit(ctx, host, key, "create", "", intent{Name: "Host", Settings: settings{Game: "undercover", Locale: "en", Categories: categories}})
+	}
+	for _, bad := range [][]string{{}, {"unknown"}, {"music", "unknown"}, {"music", "music"}} {
+		if _, err := createRoom(id(), bad); err != failure("INVALID_INPUT") {
+			t.Fatal("invalid categories accepted", err)
+		}
+	}
+	key := id()
+	first, err := createRoom(key, []string{"music", "animals"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := createRoom(key, []string{"animals", "music"})
+	if err != nil || !bytes.Equal(first.Body, again.Body) {
+		t.Fatal("reordered retry created a new room")
+	}
+	if _, err := createRoom(key, []string{"music"}); err != failure("KEY_REUSED") {
+		t.Fatal("changed setting reused key")
+	}
+	a, _ := s.identity(ctx, host)
+	v, _, err := s.read(ctx, host, a.ID)
+	if err != nil || !slices.Equal(v.Settings.Categories, []string{"animals", "music"}) {
+		t.Fatal("settings lost")
+	}
+	for seat := 2; seat <= 6; seat++ {
+		join(t, s, v, fmt.Sprint(seat))
+	}
+	// Start after process replacement using only persisted settings.
+	other := New(s.db, s.origin, s.key, s.deal)
+	if _, err := other.commit(ctx, host, id(), "start", v.ID, intent{Revision: 6}); err != nil {
+		t.Fatal(err)
+	}
+	_, me, err := other.read(ctx, host, a.ID)
+	if err != nil || me.Card == nil || me.Card.Word == nil {
+		t.Fatal("missing card")
+	}
+	for _, pair := range packs.Pool("en", v.Settings.Categories) {
+		if pair.Civilian == *me.Card.Word || pair.Undercover == *me.Card.Word {
+			return
+		}
+	}
+	t.Fatal("dealt a word outside the saved pool")
 }

@@ -23,6 +23,7 @@ type failure string
 
 func (f failure) Error() string { return string(f) }
 
+const sessionLifetime = 24 * time.Hour
 const expired = failure("SESSION_EXPIRED")
 const missing = failure("ROOM_UNAVAILABLE")
 const unavailable = failure("TEMPORARILY_UNAVAILABLE")
@@ -61,7 +62,7 @@ func (s *Server) identity(ctx context.Context, sid string) (session, error) {
 	if sid == "" {
 		return a, expired
 	}
-	b, err := s.db.GetEx(ctx, prefix+"session:"+sid, time.Hour).Bytes()
+	b, err := s.db.Get(ctx, prefix+"session:"+sid).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return a, expired
 	}
@@ -130,6 +131,13 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 		}
 		finish(result)
 	}()
+	if op == "create" {
+		in.Settings.Categories = slices.Clone(in.Settings.Categories)
+		slices.Sort(in.Settings.Categories)
+		if len(s.deal.packs.Pool(in.Settings.Locale, in.Settings.Categories)) == 0 {
+			return receipt{}, failure("INVALID_INPUT")
+		}
+	}
 	sk := prefix + "session:" + sid
 	rk := prefix + "receipt:" + sid + ":" + key
 	hash := s.digest(op + "/" + rid + "/" + string(encode(in)))
@@ -141,6 +149,15 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 			if err != nil {
 				return err
 			}
+			// WATCH invalidates this transaction if the session expires before EXEC.
+			deadline, err := tx.PExpireTime(ctx, sk).Result()
+			if err != nil {
+				return err
+			}
+			if deadline <= 0 {
+				return expired
+			}
+			sessionEnd := time.UnixMilli(deadline.Milliseconds()).UTC()
 			old, err := get[receipt](ctx, tx, rk, redis.Nil)
 			if err == nil {
 				if old.Digest != hash {
@@ -211,6 +228,14 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 				return err
 			}
 			v := &r.Public
+			if !sessionEnd.After(now) {
+				return expired
+			}
+			receiptEnd := now.Add(time.Hour)
+			if sessionEnd.Before(receiptEnd) {
+				receiptEnd = sessionEnd
+			}
+			saveReceipt := func(p redis.Pipeliner) { p.Do(ctx, "SET", rk, encode(result), "PXAT", receiptEnd.UnixMilli()) }
 			if op != "create" && !v.Expiry.After(now) {
 				return failure("ROOM_EXPIRED")
 			}
@@ -235,7 +260,11 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 				if n < 6 || n > 12 {
 					return failure("PLAYER_COUNT")
 				}
-				order, pair := s.deal(n, v.Settings.Locale)
+				pool := s.deal.packs.Pool(v.Settings.Locale, v.Settings.Categories)
+				if len(pool) == 0 {
+					return unavailable
+				}
+				order, pair := s.deal.draw(n, pool)
 				seats := make([]int, n)
 				for i, m := range v.Members {
 					seats[i] = m.Seat
@@ -315,7 +344,7 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 				}
 				if existing := r.Owners[sid]; existing > 0 {
 					result = membership(hash, status, *v, existing)
-					_, err = tx.TxPipelined(ctx, func(p redis.Pipeliner) error { p.Set(ctx, rk, encode(result), time.Hour); return nil })
+					_, err = tx.TxPipelined(ctx, func(p redis.Pipeliner) error { saveReceipt(p); return nil })
 					return err
 				}
 				if len(v.Members) >= 12 {
@@ -335,7 +364,14 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 				v.Members = append(v.Members, member{a.Seat, in.Name, true})
 			}
 			v.Rev++
+			// A room cannot survive its first session deadline, even during continuous play.
+			if r.HardEnd.IsZero() || sessionEnd.Before(r.HardEnd) {
+				r.HardEnd = sessionEnd
+			}
 			v.Expiry = now.Add(30 * time.Minute).UTC().Truncate(time.Millisecond)
+			if v.Expiry.After(r.HardEnd) {
+				v.Expiry = r.HardEnd
+			}
 			result = membership(hash, status, *v, a.Seat)
 			if op == "action" || op == "start" {
 				var gid any
@@ -345,7 +381,7 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 				result.Body = encode(map[string]any{"v": 1, "roomId": roomID, "revision": v.Rev, "gameId": gid, "accepted": true})
 			}
 			_, err = tx.TxPipelined(ctx, func(p redis.Pipeliner) error {
-				save := func(k string, value any) { p.SetArgs(ctx, k, value, redis.SetArgs{ExpireAt: v.Expiry}) }
+				save := func(k string, value any) { p.Do(ctx, "SET", k, value, "PXAT", v.Expiry.UnixMilli()) }
 				if len(v.Members) == 0 {
 					p.Del(ctx, roomKey, prefix+"code:"+v.Code, secretKey(roomID), leaseKey(roomID), absenceKey(roomID))
 					p.ZRem(ctx, deadlines, roomID)
@@ -362,8 +398,8 @@ func (s *Server) commit(ctx context.Context, sid, key, op, rid string, in intent
 						p.Del(ctx, absenceKey(roomID))
 					}
 				}
-				p.Set(ctx, sk, encode(a), time.Hour)
-				p.Set(ctx, rk, encode(result), time.Hour)
+				p.Set(ctx, sk, encode(a), redis.KeepTTL)
+				saveReceipt(p)
 				return nil
 			})
 			if err == nil {

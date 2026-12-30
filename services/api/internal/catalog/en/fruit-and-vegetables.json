@@ -1,0 +1,19 @@
+[
+  {"civilian": "Mango", "undercover": "Papaya"},
+  {"civilian": "Apple", "undercover": "Pear"},
+  {"civilian": "Lemon", "undercover": "Lime"},
+  {"civilian": "Peach", "undercover": "Plum"},
+  {"civilian": "Grape", "undercover": "Cherry"},
+  {"civilian": "Melon", "undercover": "Watermelon"},
+  {"civilian": "Pineapple", "undercover": "Coconut"},
+  {"civilian": "Carrot", "undercover": "Radish"},
+  {"civilian": "Potato", "undercover": "Cassava"},
+  {"civilian": "Spinach", "undercover": "Lettuce"},
+  {"civilian": "Garlic", "undercover": "Onion"},
+  {"civilian": "Cucumber", "undercover": "Zucchini"},
+  {"civilian": "Broccoli", "undercover": "Cauliflower"},
+  {"civilian": "Peanut", "undercover": "Cashew"},
+  {"civilian": "Strawberry", "undercover": "Raspberry"},
+  {"civilian": "Banana", "undercover": "Plantain"},
+  {"civilian": "Pumpkin", "undercover": "Eggplant"}
+]

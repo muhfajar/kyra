@@ -1,4 +1,6 @@
-import { translator, type Key } from "../src/i18n";
+import { Categories, useCategories } from "../src/Categories";
+import Peek from "../src/Peek";
+import { categoryName, translator, type Key } from "../src/i18n";
 import { PassPlay } from "../src/local/PassPlay";
 import { History } from "../src/history/History";
 import { preference } from "../src/history/store";
@@ -86,6 +88,7 @@ export default function Game() {
     [code, setCode] = useState("");
   const [locale, setLocale] = useState<Locale>("id"),
     [white, setWhite] = useState(false);
+  const categories = useCategories(locale);
   const [busy, setBusy] = useState(false),
     lock = useRef(false);
   const [err, setErr] = useState(""),
@@ -98,6 +101,7 @@ export default function Game() {
   const leaving = useRef(false);
   const go = (screen?: string) => {
     setErr("");
+    if (screen === "create") categories.set(null);
     router.setParams({ mode: screen || "" });
   };
   useEffect(() => {
@@ -141,12 +145,12 @@ export default function Game() {
       (p) => {
         if (!leaving.current) setPair(p);
       },
-      () => {
+      (expired) => {
         if (leaving.current) return;
         setPair(null);
         setRid("");
         go();
-        setErr("ROOM_EXPIRED");
+        setErr(expired ? "SESSION_EXPIRED" : "ROOM_EXPIRED");
       },
       setOnline,
       () => pause(true),
@@ -214,6 +218,7 @@ export default function Game() {
                 game: "undercover",
                 wordLocale: locale,
                 mrWhite: white,
+                categories: categories.full ? undefined : categories.selected,
               },
         );
         id = reply.roomId;
@@ -241,7 +246,20 @@ export default function Game() {
   const join = screen === "join";
   const compact = width < 390;
   const problem = err && (
-    <Label color={melon}>{t(messages[err] ?? "networkError")}</Label>
+    <Enter key={err}>
+      <View
+        accessibilityLiveRegion="assertive"
+        style={{
+          padding: 14,
+          backgroundColor: table,
+          borderRadius: 18,
+          borderLeftColor: melon,
+          borderLeftWidth: 4,
+        }}
+      >
+        <Label color={melon}>{t(messages[err] ?? "networkError")}</Label>
+      </View>
+    </Enter>
   );
   const field = {
     backgroundColor: ink,
@@ -254,7 +272,9 @@ export default function Game() {
     fontSize: 19,
     fontFamily: "Nunito",
   };
-  const valid = !!name.trim() && (!join || /^[A-HJ-NP-Z2-9]{6}$/.test(code));
+  const valid =
+    !!name.trim() &&
+    (join ? /^[A-HJ-NP-Z2-9]{6}$/.test(code) : categories.count > 0);
   const submitForm = () => {
     if (valid) void submit(join ? "join" : "create");
   };
@@ -279,6 +299,9 @@ export default function Game() {
     if (!room || !me)
       content = (
         <View style={{ gap: 16 }}>
+          <View style={{ width: 128, alignSelf: "center" }}>
+            <Peek motion={motion && !paused} />
+          </View>
           {title(paused ? t("connectionLost") : t("connecting"))}
           {paused && (
             <Button onPress={() => reconnect((n) => n + 1)}>
@@ -345,6 +368,11 @@ export default function Game() {
           <Label color={muted} size={16}>
             {room.settings.wordLocale === "id" ? "Bahasa Indonesia" : "English"}{" "}
             · Mr. White {room.settings.mrWhite ? t("on") : t("off")}
+          </Label>
+          <Label testID="lobby-categories" size={16} color={iris}>
+            {room.settings.categories
+              ?.map((id) => categoryName(t, id))
+              .join(" · ") ?? t("categoryAll")}
           </Label>
           <View
             style={{ ...row, flexWrap: "wrap", justifyContent: "flex-start" }}
@@ -420,6 +448,9 @@ export default function Game() {
     content = (
       <View style={{ gap: 14 }}>
         {title(join ? t("joinARoom") : t("createARoom"))}
+        <Label color={muted} size={15}>
+          {t("sessionLifetime")}
+        </Label>
         {subtitle(t("yourDisplayName"))}
         <TextInput
           testID="name"
@@ -467,6 +498,7 @@ export default function Game() {
                 </View>
               ))}
             </View>
+            <Categories options={categories} t={t} />
             <Pressable
               testID="white"
               accessibilityRole="switch"

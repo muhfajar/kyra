@@ -1,0 +1,22 @@
+[
+  {"civilian": "Bantal", "undercover": "Selimut"},
+  {"civilian": "Lilin", "undercover": "Lampu"},
+  {"civilian": "Sapu", "undercover": "Pel"},
+  {"civilian": "Sabun", "undercover": "Sampo"},
+  {"civilian": "Pancuran", "undercover": "Bak mandi"},
+  {"civilian": "Handuk", "undercover": "Tisu"},
+  {"civilian": "Cermin", "undercover": "Jendela"},
+  {"civilian": "Gorden", "undercover": "Tirai bambu"},
+  {"civilian": "Sofa", "undercover": "Kursi goyang"},
+  {"civilian": "Lemari", "undercover": "Laci"},
+  {"civilian": "Tangga rumah", "undercover": "Tangga lipat"},
+  {"civilian": "Pintu", "undercover": "Gerbang"},
+  {"civilian": "Kunci", "undercover": "Kata sandi"},
+  {"civilian": "Kipas angin", "undercover": "AC"},
+  {"civilian": "Keset", "undercover": "Karpet"},
+  {"civilian": "Meja belajar", "undercover": "Meja makan"},
+  {"civilian": "Kasur", "undercover": "Hamak"},
+  {"civilian": "Mesin cuci", "undercover": "Mesin pengering"},
+  {"civilian": "Balkon", "undercover": "Teras"},
+  {"civilian": "Garasi", "undercover": "Gudang"}
+]

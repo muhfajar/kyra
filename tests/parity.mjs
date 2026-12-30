@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import packTools from "../apps/client/scripts/packs.cjs";
 import assert from "node:assert/strict";
 import {
   active,
@@ -32,6 +33,19 @@ function freeze(v) {
   }
   return v;
 }
+const packs = packTools.checkPacks();
+for (const [locale, pairs] of Object.entries(packs)) {
+  for (const words of pairs) {
+    const game = start({ ...base, words });
+    assert.ok(game.ok, "invalid " + locale + " deal");
+    const actual = base.seats.map((s) => selfView(game.state, s).card);
+    for (const card of actual)
+      assert.equal(
+        card.word,
+        card.role === "mrWhite" ? null : words[card.role],
+      );
+  }
+}
 function generate(seed) {
   let x = seed;
   function draw(n) {
@@ -45,9 +59,7 @@ function generate(seed) {
     [order[i], order[j]] = [order[j], order[i]];
   }
   const locale = seed % 4 < 2 ? "en" : "id";
-  const pack = JSON.parse(
-    readFileSync("apps/client/assets/packs/" + locale + ".json", "utf8"),
-  );
+  const pack = packs[locale];
   const trace = {
     id: "seed-" + seed,
     seats,

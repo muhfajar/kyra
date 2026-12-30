@@ -1,0 +1,17 @@
+[
+  {"civilian": "Spoon", "undercover": "Fork"},
+  {"civilian": "Blender", "undercover": "Mixer"},
+  {"civilian": "Kettle", "undercover": "Teapot"},
+  {"civilian": "Stove", "undercover": "Oven"},
+  {"civilian": "Fridge", "undercover": "Freezer"},
+  {"civilian": "Bowl", "undercover": "Plate"},
+  {"civilian": "Cup", "undercover": "Mug"},
+  {"civilian": "Knife", "undercover": "Scissors"},
+  {"civilian": "Pan", "undercover": "Pot"},
+  {"civilian": "Strainer", "undercover": "Grater"},
+  {"civilian": "Ladle", "undercover": "Spatula"},
+  {"civilian": "Whisk", "undercover": "Rolling pin"},
+  {"civilian": "Toaster", "undercover": "Microwave"},
+  {"civilian": "Jar", "undercover": "Bottle"},
+  {"civilian": "Sink", "undercover": "Dishwasher"}
+]

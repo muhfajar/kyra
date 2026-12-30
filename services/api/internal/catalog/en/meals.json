@@ -1,0 +1,18 @@
+[
+  {"civilian": "Soup", "undercover": "Stew"},
+  {"civilian": "Burger", "undercover": "Sandwich"},
+  {"civilian": "Pizza", "undercover": "Lasagna"},
+  {"civilian": "Noodles", "undercover": "Spaghetti"},
+  {"civilian": "Fried rice", "undercover": "Rice porridge"},
+  {"civilian": "Sushi", "undercover": "Spring roll"},
+  {"civilian": "Dumpling", "undercover": "Ravioli"},
+  {"civilian": "Sausage", "undercover": "Bacon"},
+  {"civilian": "Omelet", "undercover": "Fried egg"},
+  {"civilian": "Tofu", "undercover": "Tempeh"},
+  {"civilian": "Taco", "undercover": "Burrito"},
+  {"civilian": "Curry", "undercover": "Chili con carne"},
+  {"civilian": "Sashimi", "undercover": "Ceviche"},
+  {"civilian": "Roast chicken", "undercover": "Fried chicken"},
+  {"civilian": "Salad", "undercover": "Coleslaw"},
+  {"civilian": "Mashed potatoes", "undercover": "French fries"}
+]

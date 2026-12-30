@@ -17,14 +17,14 @@ Idempotency-Key: c7f85b40-161b-4be1-a19d-a30a971db66b
 
 ```http
 HTTP/1.1 200 OK
-Set-Cookie: __Host-kyra=<opaque>; Secure; HttpOnly; SameSite=Strict; Path=/
+Set-Cookie: __Host-kyra=<opaque>; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400
 Cache-Control: no-store
 Content-Type: application/json
 
-{"v":1,"roomId":null,"seat":null,"idleSeconds":3600}
+{"v":1,"roomId":null,"seat":null,"idleSeconds":86400}
 ```
 
-Use a browser session cookie. On resume, return the current room ID and seat only if membership is still valid. Session continuity depends on retaining the cookie. A fresh identity cannot claim an existing seat by name. Do not silently join a game again after session loss.
+Set the secure cookie with Max-Age=86400 only on issue. The v1 field idleSeconds reports the remaining lifetime rounded up. Session expiry is absolute and cannot slide. HTTP 429 returns RATE_LIMITED with Retry-After 60. On resume, return the current room ID and seat only if membership is still valid. Session continuity depends on retaining the cookie. A fresh identity cannot claim an existing seat by name. Do not silently join a game again after session loss.
 
 |Method and path relative to /api/v1|Body or rule|Success|
 |---|---|---|
@@ -38,10 +38,12 @@ Use a browser session cookie. On resume, return the current room ID and seat onl
 |GET /rooms/{id}/stream|WebSocket upgrade, member only|101 then v1 frames|
 |GET /health/live and /health/ready|No body, infrastructure only|200 or 503 with status only|
 
+The host can include `categories` when creating a room. Omission selects all categories for `wordLocale`. Supply a nonempty list of unique category filenames without the JSON extension. Unknown categories, duplicates, null and empty lists return `INVALID_INPUT`. Order has no effect on request retries. Guests inherit the room settings. The server draws uniformly across eligible pairs and keeps the drawn category private.
+
 Create request, create receipt and guest join request in order.
 
 ```json
-{"displayName":"Rani","game":"undercover","wordLocale":"id","mrWhite":false}
+{"displayName":"Rani","game":"undercover","wordLocale":"id","categories":["animals","music"],"mrWhite":false}
 ```
 ```json
 {"v":1,"roomId":"r_K8n2jQ","code":"H7K4TW","seat":1,"revision":1}
@@ -102,7 +104,7 @@ Negotiate subprotocol kyra.v1 over WSS. Authenticate before upgrade. Register an
 {
   "v":1,"roomId":"r_K8n2jQ","code":"H7K4TW","revision":7,
   "expiresAt":"2026-12-28T10:30:00Z","hostSeat":1,
-  "settings":{"game":"undercover","wordLocale":"id","mrWhite":false},
+  "settings":{"game":"undercover","wordLocale":"id","categories":["animals","music"],"mrWhite":false},
   "members":[
     {"seat":1,"displayName":"Rani","active":true},
     {"seat":2,"displayName":"Dito","active":true},

@@ -1,0 +1,17 @@
+[
+  {"civilian": "Pasar", "undercover": "Mal"},
+  {"civilian": "Perpustakaan", "undercover": "Toko buku"},
+  {"civilian": "Bioskop", "undercover": "Teater"},
+  {"civilian": "Bandara", "undercover": "Stasiun"},
+  {"civilian": "Hotel", "undercover": "Apartemen"},
+  {"civilian": "Kebun binatang", "undercover": "Akuarium"},
+  {"civilian": "Museum", "undercover": "Galeri"},
+  {"civilian": "Rumah sakit", "undercover": "Klinik"},
+  {"civilian": "Sekolah", "undercover": "Kampus"},
+  {"civilian": "Toko roti", "undercover": "Kafe"},
+  {"civilian": "Taman bermain", "undercover": "Taman hiburan"},
+  {"civilian": "Istana", "undercover": "Benteng"},
+  {"civilian": "Apotek", "undercover": "Toko jamu"},
+  {"civilian": "Pabrik", "undercover": "Bengkel"},
+  {"civilian": "Stadion", "undercover": "Gelanggang"}
+]

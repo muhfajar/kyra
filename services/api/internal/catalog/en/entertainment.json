@@ -1,0 +1,12 @@
+[
+  {"civilian": "Comic", "undercover": "Novel"},
+  {"civilian": "Cartoon", "undercover": "Documentary"},
+  {"civilian": "Magic", "undercover": "Circus"},
+  {"civilian": "Wedding", "undercover": "Birthday"},
+  {"civilian": "Ballet", "undercover": "Opera"},
+  {"civilian": "Sitcom", "undercover": "Soap opera"},
+  {"civilian": "Parade", "undercover": "Carnival"},
+  {"civilian": "Fireworks", "undercover": "Confetti"},
+  {"civilian": "Comedy", "undercover": "Horror"},
+  {"civilian": "Trailer", "undercover": "Commercial"}
+]

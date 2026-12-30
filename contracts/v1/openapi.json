@@ -387,6 +387,13 @@
         "properties": {},
         "additionalProperties": false
       },
+      "CategorySelection": {
+        "type": "array",
+        "description": "Category filenames without .json in wordLocale. Omit for all.",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" }
+      },
       "Create": {
         "type": "object",
         "required": [
@@ -412,6 +419,9 @@
           },
           "mrWhite": {
             "type": "boolean"
+          },
+          "categories": {
+            "$ref": "#/components/schemas/CategorySelection"
           }
         },
         "additionalProperties": false
@@ -484,7 +494,10 @@
             ]
           },
           "idleSeconds": {
-            "const": 3600
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "Remaining seconds until fixed session expiry, rounded up. Activity never renews it."
           }
         },
         "additionalProperties": false
@@ -613,6 +626,9 @@
               },
               "mrWhite": {
                 "type": "boolean"
+              },
+              "categories": {
+                "$ref": "#/components/schemas/CategorySelection"
               }
             },
             "additionalProperties": false
@@ -1036,6 +1052,7 @@
                   "NAME_TAKEN",
                   "GAME_STARTED",
                   "PLAYER_COUNT",
+                  "RATE_LIMITED",
                   "TEMPORARILY_UNAVAILABLE",
                   "INVALID_PHASE",
                   "INVALID_TARGET",

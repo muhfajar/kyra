@@ -1,0 +1,18 @@
+[
+  {"civilian": "Sepatu", "undercover": "Sandal"},
+  {"civilian": "Jam tangan", "undercover": "Gelang"},
+  {"civilian": "Payung", "undercover": "Jas hujan"},
+  {"civilian": "Topi", "undercover": "Helm"},
+  {"civilian": "Sweter", "undercover": "Jaket"},
+  {"civilian": "Syal", "undercover": "Dasi"},
+  {"civilian": "Cincin", "undercover": "Kalung"},
+  {"civilian": "Ransel", "undercover": "Koper"},
+  {"civilian": "Dompet", "undercover": "Tas tangan"},
+  {"civilian": "Kancing", "undercover": "Ritsleting"},
+  {"civilian": "Sarung tangan", "undercover": "Kaos kaki"},
+  {"civilian": "Sepatu bot", "undercover": "Sepatu olahraga"},
+  {"civilian": "Ikat pinggang", "undercover": "Suspender"},
+  {"civilian": "Rok", "undercover": "Gaun"},
+  {"civilian": "Celana jins", "undercover": "Celana pendek"},
+  {"civilian": "Kacamata hitam", "undercover": "Kacamata renang"}
+]

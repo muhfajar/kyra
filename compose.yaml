@@ -1,14 +1,50 @@
-# Optional long-lived development dependencies for a separately launched API.
+name: kyra
 services:
   redis:
-    image: redis:7.2.4-alpine
-    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
-    ports: ["127.0.0.1:16379:6379"]
+    image: redis:7.4.7-alpine@sha256:02f2cc4882f8bf87c79a220ac958f58c700bdec0dfb9b9ea61b62fb0e8f1bfcf
+    user: redis
+    command: ["redis-server", "/etc/redis/kyra.conf"]
+    volumes:
+      - ./ops/redis.conf:/etc/redis/kyra.conf:ro
     tmpfs: ["/data"]
-  postgres:
-    image: postgres:17.6-alpine
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [state]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+  app:
+    image: kyra:${KYRA_TAG:-local}
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
     environment:
-      POSTGRES_DB: kyra
-      POSTGRES_PASSWORD: ${KYRA_DEV_PG_PASSWORD:-local-disposable}
-    ports: ["127.0.0.1:15432:5432"]
-    tmpfs: ["/var/lib/postgresql/data"]
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      REDIS_URL: redis://redis:6379/0
+      SESSION_DIGEST_KEY: ${SESSION_DIGEST_KEY:-}
+      OPS_ADDR: :9090
+      KYRA_EPHEMERAL_KEY: "1"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    ports:
+      - "127.0.0.1:${KYRA_PORT:-8080}:8080"
+      - "127.0.0.1:${KYRA_OPS_PORT:-9090}:9090"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [state, edge]
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+networks:
+  state:
+    internal: true
+  edge: {}

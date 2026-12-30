@@ -1,0 +1,16 @@
+[
+  {"civilian": "Kapal", "undercover": "Pesawat"},
+  {"civilian": "Kereta", "undercover": "Bus"},
+  {"civilian": "Sepeda", "undercover": "Motor"},
+  {"civilian": "Taksi", "undercover": "Ambulans"},
+  {"civilian": "Traktor", "undercover": "Buldoser"},
+  {"civilian": "Sampan", "undercover": "Rakit"},
+  {"civilian": "Roket", "undercover": "Satelit"},
+  {"civilian": "MRT", "undercover": "LRT"},
+  {"civilian": "Helikopter", "undercover": "Balon udara"},
+  {"civilian": "Mobil van", "undercover": "Angkot"},
+  {"civilian": "Truk", "undercover": "Mobil bak"},
+  {"civilian": "Kapal feri", "undercover": "Kapal pesiar"},
+  {"civilian": "Skuter", "undercover": "Sepatu roda"},
+  {"civilian": "Kereta gantung", "undercover": "Lift"}
+]

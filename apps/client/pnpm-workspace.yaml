@@ -2,3 +2,14 @@ nodeLinker: hoisted
 allowBuilds:
   esbuild: true
   sharp: false
+overrides:
+  postcss: 8.5.23
+  tar: 8.2.2
+  semver: 7.8.6
+  'minimatch@>=9': 11.0.25
+  'glob@>=13': 14.0.6
+  image-size: 2.0.3
+  decode-uri-component: 0.5.1
+patchedDependencies:
+  query-string@7.1.3: patches/query-string.patch
+  metro@0.83.3: patches/metro.patch

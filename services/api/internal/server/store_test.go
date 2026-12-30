@@ -58,7 +58,7 @@ func player(t *testing.T, s *Server) string {
 func create(t *testing.T, s *Server) (string, view) {
 	t.Helper()
 	host := player(t, s)
-	if _, err := s.commit(t.Context(), host, id(), "create", "", intent{Name: "Host", Settings: settings{"undercover", "en", true}}); err != nil {
+	if _, err := s.commit(t.Context(), host, id(), "create", "", intent{Name: "Host", Settings: settings{Game: "undercover", Locale: "en", White: true}}); err != nil {
 		t.Fatal(err)
 	}
 	a, err := s.identity(t.Context(), host)

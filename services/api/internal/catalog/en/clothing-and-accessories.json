@@ -1,0 +1,18 @@
+[
+  {"civilian": "Shoes", "undercover": "Sandals"},
+  {"civilian": "Watch", "undercover": "Bracelet"},
+  {"civilian": "Umbrella", "undercover": "Raincoat"},
+  {"civilian": "Hat", "undercover": "Helmet"},
+  {"civilian": "Sweater", "undercover": "Jacket"},
+  {"civilian": "Scarf", "undercover": "Tie"},
+  {"civilian": "Ring", "undercover": "Necklace"},
+  {"civilian": "Backpack", "undercover": "Suitcase"},
+  {"civilian": "Wallet", "undercover": "Purse"},
+  {"civilian": "Button", "undercover": "Zipper"},
+  {"civilian": "Gloves", "undercover": "Mittens"},
+  {"civilian": "Boots", "undercover": "Sneakers"},
+  {"civilian": "Belt", "undercover": "Suspenders"},
+  {"civilian": "Skirt", "undercover": "Dress"},
+  {"civilian": "Jeans", "undercover": "Shorts"},
+  {"civilian": "Sunglasses", "undercover": "Goggles"}
+]

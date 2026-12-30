@@ -65,7 +65,7 @@ func TestTelemetryCanariesAndOutage(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 	opCtx, done := operation(ctx, "action")
-	if _, err := s.commit(opCtx, sid, id(), "create", "", intent{Name: "private-canary", Settings: settings{"undercover", "en", false}}); err != nil {
+	if _, err := s.commit(opCtx, sid, id(), "create", "", intent{Name: "private-canary", Settings: settings{Game: "undercover", Locale: "en", White: false}}); err != nil {
 		t.Fatal(err)
 	}
 	done("ok")

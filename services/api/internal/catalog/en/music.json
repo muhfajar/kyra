@@ -1,0 +1,13 @@
+[
+  {"civilian": "Piano", "undercover": "Guitar"},
+  {"civilian": "Drums", "undercover": "Tambourine"},
+  {"civilian": "Flute", "undercover": "Trumpet"},
+  {"civilian": "Violin", "undercover": "Cello"},
+  {"civilian": "Concert", "undercover": "Karaoke"},
+  {"civilian": "Harp", "undercover": "Ukulele"},
+  {"civilian": "Saxophone", "undercover": "Clarinet"},
+  {"civilian": "Xylophone", "undercover": "Marimba"},
+  {"civilian": "Gong", "undercover": "Cymbals"},
+  {"civilian": "Choir", "undercover": "Orchestra"},
+  {"civilian": "Lullaby", "undercover": "Anthem"}
+]

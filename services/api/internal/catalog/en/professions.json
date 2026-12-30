@@ -1,0 +1,18 @@
+[
+  {"civilian": "Doctor", "undercover": "Nurse"},
+  {"civilian": "Chef", "undercover": "Baker"},
+  {"civilian": "Pilot", "undercover": "Astronaut"},
+  {"civilian": "Teacher", "undercover": "Coach"},
+  {"civilian": "Painter", "undercover": "Sculptor"},
+  {"civilian": "Actor", "undercover": "Singer"},
+  {"civilian": "Police officer", "undercover": "Detective"},
+  {"civilian": "Farmer", "undercover": "Gardener"},
+  {"civilian": "Barber", "undercover": "Tailor"},
+  {"civilian": "Photographer", "undercover": "Director"},
+  {"civilian": "Dentist", "undercover": "Veterinarian"},
+  {"civilian": "Judge", "undercover": "Lawyer"},
+  {"civilian": "Architect", "undercover": "Engineer"},
+  {"civilian": "Waiter", "undercover": "Cashier"},
+  {"civilian": "Firefighter", "undercover": "Paramedic"},
+  {"civilian": "Reporter", "undercover": "News anchor"}
+]

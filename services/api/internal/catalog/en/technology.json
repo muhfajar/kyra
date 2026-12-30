@@ -1,0 +1,14 @@
+[
+  {"civilian": "Camera", "undercover": "Binoculars"},
+  {"civilian": "Phone", "undercover": "Tablet"},
+  {"civilian": "Mouse", "undercover": "Keyboard"},
+  {"civilian": "Microphone", "undercover": "Speaker"},
+  {"civilian": "Radio", "undercover": "Television"},
+  {"civilian": "Battery", "undercover": "Charger"},
+  {"civilian": "Laptop", "undercover": "Desktop"},
+  {"civilian": "Projector", "undercover": "Monitor"},
+  {"civilian": "Printer", "undercover": "Scanner"},
+  {"civilian": "Headphones", "undercover": "Earbuds"},
+  {"civilian": "Router", "undercover": "Modem"},
+  {"civilian": "Flash drive", "undercover": "Memory card"}
+]

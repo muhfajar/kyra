@@ -2,9 +2,45 @@
 
 KYRA is a bilingual social deduction party game for groups of 6–12. Ship Undercover on the web first with a shared Expo client. Online groups use separate devices and a Go authority. Pass & Play runs entirely on one device. No accounts, login, ads, purchases or subscriptions. Only the last 50 completed games stay on the device.
 
+## Run everything with Docker Compose
+
+Use Docker Compose v2.24.4 or later. From the repository root run
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open [KYRA](http://localhost:8080) and the [operations dashboard](http://localhost:9090). Use **localhost** for secure cookies. Compose builds the Expo PWA and Go API into one nonroot image and runs private, memory-only Redis. No host Node, Go, Redis installation or .env file is required.
+
+- Choose **Pass & Play** for one device, or use separate browser profiles for 6–12 online players. Docker uses random deals and adds no fake seats.
+- Each online identity lasts at most **24 hours** from creation. Activity cannot renew it. Rooms expire after **30 minutes** of inactivity or at their earliest session deadline. Pass & Play clears the current deal after 24 hours or on reload.
+- **Restarting Redis erases all online games and sessions.** `docker compose restart app` keeps Redis running and clients reconnect. `docker compose down` stops the stack and discards online state. Only completed summaries and language preferences remain locally on each device.
+- For a different port, set both `KYRA_PORT` and `PUBLIC_ORIGIN` in .env. The default binds to loopback. Use the [TLS and release guide](docs/release.md) to serve multiple devices from a secure origin.
+
+## Edit Undercover word pairs
+
+Online and Pass & Play share [Indonesian](services/api/internal/catalog/id/) and [English](services/api/internal/catalog/en/) word banks. Each has 300 pairs across 20 category files.
+
+When creating a room or setting up Pass & Play, open **Word categories**. All categories start selected. Toggle individual categories or use **Clear all**, pick one or more and tap **Done**. Every pair in the selected categories has equal odds. Online guests see the host’s selection in the lobby.
+
+1. Edit the appropriate file, such as [Indonesian meals](services/api/internal/catalog/id/meals.json) or [English sports](services/api/internal/catalog/en/sports.json). For a new category, add a file such as `sea-life.json` under either language. Use lowercase letters and hyphens. The builds discover it automatically. Add a label such as `category.sea-life` to `apps/client/src/en.json` and `apps/client/src/id.json`. Missing labels fall back to the formatted filename.
+2. Store one JSON array per file, with one object per pair. Keep words unique across all files and both roles in the same language. Choose words that share several clues but differ enough for a vote. English and Indonesian categories can be edited independently.
+
+```json
+[
+  {"civilian": "Siomay", "undercover": "Batagor"},
+  {"civilian": "Gado-gado", "undercover": "Ketoprak"}
+]
+```
+
+3. Run `make packs` from the repository root with Node installed. It validates every category, reports duplicates with file and pair numbers, and refreshes the per-file checksums. Commit the changed files and generated `packs.lock` together.
+4. Run `make check parity` and rebuild with `docker compose up --build -d --wait`.
+
+Go embeds the lists and Expo bundles them locally. No word-bank server or Redis seed is needed. A previously installed PWA gets the new pack on its next online update after older tabs close. Active deals keep their existing words.
+
 ## Play offline on one device
 
-For the standalone web game use Node 26.8.2, pnpm 12.4.2, Python 3 and Make. Install the client dependencies once.
+For the standalone web game use Node 26.8.2, pnpm 12.10.0, Python 3 and Make. Install the client dependencies once.
 
 ```sh
 (cd apps/client && pnpm install --frozen-lockfile)
@@ -20,7 +56,7 @@ The standalone server only serves files. Use `make dev` below to offer both mode
 
 ## Run the online game
 
-Use macOS or Linux, Go 1.25.14, Node 26.8.2, pnpm 12.4.2, Redis 7 with redis-server on PATH, OpenSSL, curl, Bash and Make. The demo uses installed Google Chrome on macOS or a Playwright Chromium install. Set CHROME_BIN for another Chrome location. Normal development, smoke and integration checks also need local PostgreSQL server tools (initdb and pg_ctl on PATH or available via pg_config). Run as a regular user.
+Use macOS or Linux, Go 1.26.12, Node 26.8.2, pnpm 12.10.0, Redis 7 with redis-server on PATH, OpenSSL, curl, Bash and Make. The demo uses installed Google Chrome on macOS or a Playwright Chromium install. Set CHROME_BIN for another Chrome location. Run as a regular user.
 
 ```sh
 make bootstrap
@@ -37,22 +73,25 @@ make demo
 4. Select a candidate and **Lock vote** in each eligible window. The four automated players vote too. Continue until a winner appears. With Mr. White enabled, the wide window plays White and may guess or pass after elimination.
 5. Close a window after the game to stop the demo, or press Ctrl+C. Run `make demo` again for a fresh pair of windows. The test launcher uses deterministic assignments and scripted choices on loopback port 18443, with a throwaway certificate trusted only by its browser contexts. The demo only fills the first room.
 
-**Play with random deals.** Run `make dev` and open [localhost:8080](http://localhost:8080) in separate Chrome profiles. Use localhost exactly for the local secure-cookie exception. The normal server requires six independent sessions and never auto-fills seats. Two players can receive the same role. Use `PORT=8081 make dev` if the port is taken. The client is a static Expo web export. Restart the command after client edits. Stop with Ctrl+C. Each launch uses isolated Redis and PostgreSQL Unix sockets with temporary data directories. Stopping clears the local game.
+**Play with random deals.** Run `make dev` and open [localhost:8080](http://localhost:8080) in separate Chrome profiles. Use localhost exactly for the local secure-cookie exception. The normal server requires six independent sessions and never auto-fills seats. Two players can receive the same role. Use `PORT=8081 make dev` if the port is taken. The client is a static Expo web export. Restart the command after client edits. Stop with Ctrl+C. Each launch uses an isolated Redis Unix socket with temporary data directories. Stopping clears the local game.
 
 |Command|What it verifies|
 |---|---|
 |`make check`|Go formatting, vet, unit tests, TypeScript, Prettier, v1 schema and privacy fixtures|
-|`make integration`|Disposable PostgreSQL and Redis, race detector, concurrent votes, expiry, host election, recovery, canaries and local OTLP collector|
+|`make integration`|Disposable Redis, race detector, concurrent votes, expiry, host election, recovery, canaries and local OTLP collector|
 |`make slice`|Two-window games with transfer, two ties, Civilian victory, White guess after reload and scripted demo seats. Use `HEADED=1 make slice` to watch.|
 |`make smoke`|Production Go executable, six browser contexts, random deal through results on loopback port 18081|
 |`make parity`|Go and TypeScript projections, invalid actions and seeded games|
 |`make offline`|Install, stop the server, cold-start Chrome offline and complete shared-device games|
 |`make native`|Expo production bundle exports for Android and iOS|
+|`make release`|Isolated Compose test of HTTPS, WSS, restart, cached client and complete Redis loss|
+|`make load`|Five simultaneous 12-seat rooms, reconnects and burst voting on a disposable server|
+|`make audit`|Production npm advisory check and Go reachability scan|
 |`make web`|Expo export into apps/client/dist|
 
 The automated slice creates synthetic local screenshots in .local/screens. Do not capture real player data. [OpenAPI and JSON Schema](contracts/v1/openapi.json) cover the implemented v1 subset. See [M2 implementation and privacy notes](docs/online.md) for tests, release checks, expiry and observability.
 
-For separate service development, `docker compose up -d` starts optional disposable Redis and PostgreSQL on loopback ports 16379 and 15432. Stop with `docker compose down`. See .env.example for names to export manually, including a random SESSION_DIGEST_KEY of at least 32 bytes. Use the API module directory for the sample WEB_DIR. Keep local settings out of source control.
+For separate service development use `make dev`. The API reads LISTEN_ADDR, PUBLIC_ORIGIN, SESSION_DIGEST_KEY, WEB_DIR and REDIS_URL. The script supplies disposable values on loopback. See [release checks and rollback](docs/release.md).
 
 ## Planning documents
 
@@ -62,7 +101,7 @@ For separate service development, `docker compose up -d` starts optional disposa
 |[UI and motion design](design.md)|Screen layouts, interactions, original Lottie mascot and accessibility|
 |[Wire contracts](docs/contracts.md)|HTTP, WS, privacy, errors and recovery|
 |[Game specification](docs/engine.md)|Rules, proposed defaults, deterministic algorithms and parity|
-|[State and retention](docs/storage.md)|DDL, indexes, Redis transactions, expiry and local history|
+|[State and retention](docs/storage.md)|Session deadlines, Redis transactions, expiry and local history|
 |[Delivery](docs/delivery.md)|Milestones, security controls, testing, operations and Done|
 
 ## Architecture
@@ -78,14 +117,14 @@ flowchart LR
   API --> Service[Room application service]
   Service --> Engine[Pure Go reducer]
   Service --> Redis[(Ephemeral Redis)]
-  Service --> Packs[Pack files and release lookup]
-  Packs --> PG[(PostgreSQL metadata)]
+  Service --> Packs[Release catalog]
+  Packs --> Files[Embedded checksum-pinned artifacts]
   API --> Safe[Allowlisted OpenTelemetry]
 ```
 
 Use React Native, Expo Router and strict TypeScript throughout the client. Home renders without a network request. Lazy-load session management inside online routes. Reuse presentation components with explicit view models. Keep credentials, entropy and rules outside routes. Go owns every online decision, including phase, randomization, membership and deadlines. HTTP writes commit once, then WebSocket subscribers read a safe projection. No direct client access to storage.
 
-**Planning assumptions** — one region, one active Go process with in-process socket registry and one dedicated Redis primary at launch. Redis loss ends active games. PostgreSQL maintains nonsecret release metadata. Same-origin web deployment uses secure cookies. Online play assumes people can discuss aloud or via their own voice channel. Online clues are typed. Offline clues can be spoken and confirmed locally. No voice service required. Product should review the [additional rules](docs/engine.md) before locking fixtures. Web-first release includes native build smoke tests. Native distribution and native online credential transport require a later release decision.
+**Planning assumptions** — one region, one active Go process with in-process socket registry and one dedicated Redis primary at launch. Redis loss ends active games. The executable validates both word packs on startup. Same-origin web deployment uses secure cookies. Online play assumes people can discuss aloud or via their own voice channel. Online clues are typed. Offline clues can be spoken and confirmed locally. No voice service required. Product should review the [additional rules](docs/engine.md) before locking fixtures. Web-first release includes native build smoke tests. Native distribution and native online credential transport require a later release decision.
 
 ## First ten implementation tasks
 
@@ -120,9 +159,8 @@ services/api/cmd/kyra/           production composition
 services/api/internal/           server and pure undercover rules
 contracts/v1/                    openapi.json and recipient fixtures
 fixtures/rules-v1/               synthetic vectors and expected views
-content/                         reviewed offline and server pack sources
-db/migrations/                   metadata only
-ops/                             compose, proxy, collector and runbooks
+services/api/internal/catalog/   shared English and Indonesian word banks
+ops/                             isolated Redis and HTTPS proxy config
 tests/e2e/                       Playwright and API participants
 .github/workflows/               checks and deploy
 ```

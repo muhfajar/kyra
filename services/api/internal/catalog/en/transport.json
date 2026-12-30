@@ -1,0 +1,16 @@
+[
+  {"civilian": "Ship", "undercover": "Plane"},
+  {"civilian": "Train", "undercover": "Bus"},
+  {"civilian": "Bicycle", "undercover": "Motorcycle"},
+  {"civilian": "Taxi", "undercover": "Ambulance"},
+  {"civilian": "Tractor", "undercover": "Bulldozer"},
+  {"civilian": "Canoe", "undercover": "Raft"},
+  {"civilian": "Rocket", "undercover": "Spaceship"},
+  {"civilian": "Subway", "undercover": "Tram"},
+  {"civilian": "Helicopter", "undercover": "Hot air balloon"},
+  {"civilian": "Van", "undercover": "Minibus"},
+  {"civilian": "Truck", "undercover": "Pickup"},
+  {"civilian": "Ferry", "undercover": "Cruise ship"},
+  {"civilian": "Scooter", "undercover": "Skateboard"},
+  {"civilian": "Cable car", "undercover": "Elevator"}
+]

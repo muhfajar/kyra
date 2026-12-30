@@ -1,0 +1,17 @@
+[
+  {"civilian": "Hujan", "undercover": "Salju"},
+  {"civilian": "Bulan", "undercover": "Matahari"},
+  {"civilian": "Guntur", "undercover": "Kilat"},
+  {"civilian": "Awan", "undercover": "Kabut"},
+  {"civilian": "Embun", "undercover": "Gerimis"},
+  {"civilian": "Fajar", "undercover": "Senja"},
+  {"civilian": "Komet", "undercover": "Meteor"},
+  {"civilian": "Gempa bumi", "undercover": "Tanah longsor"},
+  {"civilian": "Puting beliung", "undercover": "Topan"},
+  {"civilian": "Planet", "undercover": "Bintang"},
+  {"civilian": "Galaksi", "undercover": "Tata surya"},
+  {"civilian": "Gerhana", "undercover": "Bulan baru"},
+  {"civilian": "Pelangi", "undercover": "Aurora"},
+  {"civilian": "Angin laut", "undercover": "Angin darat"},
+  {"civilian": "Banjir", "undercover": "Tsunami"}
+]

@@ -1,3 +1,4 @@
+import { allowed, chooseCategories } from "./categories.mjs";
 import { verifyHistory } from "./history.mjs";
 let build = "initial";
 import { createRequire } from "node:module";
@@ -259,8 +260,12 @@ try {
   await el("alias-2").fill("Dito");
   await shot("setup");
   await scan();
+  await chooseCategories(page, "deal", "en");
+  await scan();
+  await click("categories-done");
   await click("deal");
-  const { spies } = await revealAll(6);
+  const { spies, answer: firstWord } = await revealAll(6);
+  assert.ok(allowed("en").some((pair) => pair.civilian === firstWord));
   await clues(6);
   await vote([2, 1, 1, 2, 1, 2], true);
   await page.locator("[data-testid=tie] svg").waitFor();
@@ -282,10 +287,17 @@ try {
   for (let i = 0; i < 6; i++) await click("add");
   assert.ok(await el("add").isDisabled());
   await click("pack-id");
+  await click("categories");
+  assert.equal(await page.getByRole("checkbox", { checked: true }).count(), 2);
+  assert.ok((await el("category-music").innerText()).includes("Musik"));
+  await click("category-animals");
+  await click("categories-done");
   await click("local-white");
   await click("deal");
   const { white, answer } = await revealAll(12);
   assert.ok(white);
+  assert.ok(allowed("id", ["music"]).some((pair) => pair.civilian === answer));
+  console.log("PASS offline category filters in both languages");
   await page.setViewportSize({ width: 840, height: 390 });
   await clues(12);
   await vote(everyone(12, white));
@@ -348,6 +360,19 @@ try {
   console.log(
     "PASS Indonesian cold start and keyboard-only game at 320px without Lottie",
   );
+  keyboardOnly = false;
+  await click("again");
+  await page.clock.install();
+  await el("alias-1").fill("Temporary");
+  await click("deal");
+  await click("confirm-seat");
+  await click("reveal");
+  await el("word").waitFor();
+  await page.clock.fastForward(86400001);
+  await el("local-expired").waitFor();
+  await hidden();
+  assert.equal(await el("alias-1").inputValue(), "");
+  console.log("PASS offline 24-hour deadline clears private card and aliases");
   assert.deepEqual(forbidden, []);
   assert.deepEqual(errors, []);
   console.log(

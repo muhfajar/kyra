@@ -62,7 +62,9 @@ These sketches show consecutive screens. Keep the primary action in thumb reach.
 ```
 
 1. **Home.** Play Peek once when home becomes visible. Create uses lime, join uses an outlined lavender button and Pass & Play uses a melon ticket with a shared-device icon. Keep offline play available when disconnected. Explain online unavailability beside the affected controls.
-2. **Create.** Ask for a display name, word language and optional Mr. White toggle. Explain that White receives no word. Show the 6–12 range. Leave device language unchanged.
+2. **Create.** Ask for a display name, word language, word categories and optional Mr. White toggle. Explain that White receives no word. Show the 6–12 range. Leave device language unchanged.
+
+   Use the same collapsible category picker in Create and Pass & Play. Start with all categories checked. Show the live category and pair counts, lavender outlines and animated lime checks. Offer Select all, Clear all and Done. With no selection, show a melon prompt and disable submission. Show selected names in the collapsed summary and online lobby when a subset is active.
 3. **Join.** One paste-friendly code input, one name field and a Join button. Uppercase and trim codes. Show validation under the relevant field. Keep entered values after recoverable failures. Disable repeated taps while waiting.
 4. **Lobby.** Show code with copy feedback, settings, occupied seats, host star and connection status. Use seat-based geometric avatars independent of role. Below six show “2 more players needed” with correct pluralization. At six enable Start only for the host. Guests see “Waiting for Rani to start.” At twelve mark room full. Transfer requires choosing a connected member and confirming.
 5. **Deal.** On the first matching public and self snapshots for a new game, slide a single identical card back onto the table. Never fan out the other players' cards. Enter the clues phase without waiting for everyone to reveal. A hidden card is a local UI state.
@@ -84,7 +86,7 @@ These sketches show consecutive screens. Keep the primary action in thumb reach.
 
 ### Pass & Play
 
-Use the same visual language with a melon device badge. Setup collects 6–12 local names, word language and White setting. Warn that reloading ends the current game.
+Use the same visual language with a melon device badge. Setup collects 6–12 local names, word language, word categories and White setting. Warn that reloading ends the current game.
 
 ```mermaid
 flowchart LR

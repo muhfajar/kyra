@@ -1,0 +1,23 @@
+# Optional single-origin HTTPS staging proxy. See docs/release.md.
+services:
+  app:
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:18444}
+    ports: !override
+      - "127.0.0.1:${KYRA_OPS_PORT:-9090}:9090"
+  proxy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:18444}
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    ports:
+      - "${KYRA_HTTPS_BIND:-127.0.0.1:18444}:${KYRA_TLS_PORT:-18444}"
+    networks: [edge]
+    restart: unless-stopped
+volumes:
+  certificates:

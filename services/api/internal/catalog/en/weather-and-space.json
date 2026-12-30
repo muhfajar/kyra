@@ -1,0 +1,17 @@
+[
+  {"civilian": "Rain", "undercover": "Snow"},
+  {"civilian": "Moon", "undercover": "Sun"},
+  {"civilian": "Thunder", "undercover": "Lightning"},
+  {"civilian": "Cloud", "undercover": "Fog"},
+  {"civilian": "Frost", "undercover": "Dew"},
+  {"civilian": "Sunrise", "undercover": "Sunset"},
+  {"civilian": "Comet", "undercover": "Meteor"},
+  {"civilian": "Earthquake", "undercover": "Landslide"},
+  {"civilian": "Tornado", "undercover": "Hurricane"},
+  {"civilian": "Planet", "undercover": "Star"},
+  {"civilian": "Galaxy", "undercover": "Solar system"},
+  {"civilian": "Eclipse", "undercover": "New moon"},
+  {"civilian": "Rainbow", "undercover": "Aurora"},
+  {"civilian": "Breeze", "undercover": "Gust"},
+  {"civilian": "Flood", "undercover": "Tsunami"}
+]

@@ -1,0 +1,16 @@
+[
+  {"civilian": "Paper", "undercover": "Fabric"},
+  {"civilian": "Pen", "undercover": "Pencil"},
+  {"civilian": "Chalk", "undercover": "Marker"},
+  {"civilian": "Diary", "undercover": "Calendar"},
+  {"civilian": "Map", "undercover": "Compass"},
+  {"civilian": "Tape", "undercover": "Glue"},
+  {"civilian": "Stapler", "undercover": "Paper clip"},
+  {"civilian": "Eraser", "undercover": "Sharpener"},
+  {"civilian": "Ruler", "undercover": "Protractor"},
+  {"civilian": "Crayon", "undercover": "Colored pencil"},
+  {"civilian": "Textbook", "undercover": "Workbook"},
+  {"civilian": "Whiteboard", "undercover": "Blackboard"},
+  {"civilian": "Folder", "undercover": "Binder"},
+  {"civilian": "Envelope", "undercover": "Postcard"}
+]

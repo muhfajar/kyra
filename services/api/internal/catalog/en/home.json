@@ -1,0 +1,22 @@
+[
+  {"civilian": "Pillow", "undercover": "Blanket"},
+  {"civilian": "Candle", "undercover": "Lamp"},
+  {"civilian": "Broom", "undercover": "Mop"},
+  {"civilian": "Soap", "undercover": "Shampoo"},
+  {"civilian": "Shower", "undercover": "Bathtub"},
+  {"civilian": "Towel", "undercover": "Tissue"},
+  {"civilian": "Mirror", "undercover": "Window"},
+  {"civilian": "Curtain", "undercover": "Blinds"},
+  {"civilian": "Sofa", "undercover": "Armchair"},
+  {"civilian": "Closet", "undercover": "Dresser"},
+  {"civilian": "Stairs", "undercover": "Ladder"},
+  {"civilian": "Door", "undercover": "Gate"},
+  {"civilian": "Key", "undercover": "Password"},
+  {"civilian": "Fan", "undercover": "Air conditioner"},
+  {"civilian": "Mat", "undercover": "Carpet"},
+  {"civilian": "Desk", "undercover": "Dining table"},
+  {"civilian": "Mattress", "undercover": "Hammock"},
+  {"civilian": "Washing machine", "undercover": "Dryer"},
+  {"civilian": "Balcony", "undercover": "Porch"},
+  {"civilian": "Garage", "undercover": "Shed"}
+]

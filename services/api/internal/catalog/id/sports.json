@@ -1,0 +1,14 @@
+[
+  {"civilian": "Tenis", "undercover": "Bulu tangkis"},
+  {"civilian": "Bola basket", "undercover": "Bola voli"},
+  {"civilian": "Sepak bola", "undercover": "Futsal"},
+  {"civilian": "Renang", "undercover": "Menyelam"},
+  {"civilian": "Selancar", "undercover": "Papan luncur"},
+  {"civilian": "Tinju", "undercover": "Gulat"},
+  {"civilian": "Kasti", "undercover": "Bisbol"},
+  {"civilian": "Maraton", "undercover": "Lari cepat"},
+  {"civilian": "Golf", "undercover": "Boling"},
+  {"civilian": "Panahan", "undercover": "Lempar dart"},
+  {"civilian": "Ski", "undercover": "Seluncur salju"},
+  {"civilian": "Karate", "undercover": "Pencak silat"}
+]

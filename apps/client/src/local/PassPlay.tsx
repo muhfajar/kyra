@@ -1,3 +1,4 @@
+import { Categories, useCategories } from "../Categories";
 import type { T } from "../i18n";
 import React, { useState, useContext, useEffect, useRef } from "react";
 import {
@@ -45,6 +46,7 @@ import {
 type Props = { t: T; exit: () => void; lang: "en" | "id" };
 type Match = {
   gameId: string;
+  expiresAt: number;
   state: State;
   names: string[];
   wordLocale: "en" | "id";
@@ -522,9 +524,33 @@ export function PassPlay({ t, exit, lang }: Props) {
     Array.from({ length: 6 }, () => ""),
   );
   const [locale, setLocale] = useState(lang);
+  const categories = useCategories(locale);
   const [white, setWhite] = useState(false);
   const [match, setMatch] = useState<Match | null>(null);
   const [error, setError] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const deadline = match?.expiresAt;
+  useEffect(() => {
+    if (!deadline) return;
+    function clearGame() {
+      setMatch(null);
+      setNames(Array.from({ length: 6 }, () => ""));
+      setExpired(true);
+    }
+    const check = () => {
+      if (Date.now() >= deadline!) clearGame();
+    };
+    const timeout = setTimeout(clearGame, Math.max(0, deadline - Date.now()));
+    const app = AppState.addEventListener("change", check);
+    if (Platform.OS === "web")
+      document.addEventListener("visibilitychange", check);
+    return () => {
+      clearTimeout(timeout);
+      app.remove();
+      if (Platform.OS === "web")
+        document.removeEventListener("visibilitychange", check);
+    };
+  }, [deadline]);
   const narrow = useWindowDimensions().width < 370;
   if (match)
     return (
@@ -543,10 +569,12 @@ export function PassPlay({ t, exit, lang }: Props) {
     aliases.every(Boolean) &&
     new Set(aliases.map(compare)).size === names.length;
   function start() {
-    if (!valid) return;
+    if (!valid || !categories.count) return;
     try {
+      setExpired(false);
       setMatch({
-        ...deal(names.length, locale, white),
+        expiresAt: Date.now() + 86400000,
+        ...deal(names.length, locale, white, categories.selected),
         names: aliases,
         wordLocale: locale,
       });
@@ -557,6 +585,11 @@ export function PassPlay({ t, exit, lang }: Props) {
   return (
     <View style={{ gap: 14 }}>
       <Title>{t("passPlay")}</Title>
+      {expired && (
+        <Label color={melon} testID="local-expired">
+          {t("localExpired")}
+        </Label>
+      )}
       <Label color={muted}>{t("oneDevice612Players")}</Label>
       <View style={panel}>
         <View style={{ ...row, justifyContent: "space-between" }}>
@@ -620,6 +653,7 @@ export function PassPlay({ t, exit, lang }: Props) {
           </View>
         ))}
       </View>
+      <Categories options={categories} t={t} />
       <Pressable
         testID="local-white"
         accessibilityRole="switch"
@@ -641,7 +675,12 @@ export function PassPlay({ t, exit, lang }: Props) {
       {error && (
         <Label color={melon}>{t("secureRandomDealUnavailableTryAgain")}</Label>
       )}
-      <Button disabled={!valid} color={melon} testID="deal" onPress={start}>
+      <Button
+        disabled={!valid || !categories.count}
+        color={melon}
+        testID="deal"
+        onPress={start}
+      >
         {t("dealCards")}
       </Button>
       <Button color={table} testID="local-back" small onPress={exit}>

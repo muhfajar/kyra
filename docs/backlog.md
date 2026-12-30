@@ -48,7 +48,7 @@ Each linked file is an issue body with its proposed GitHub title as the heading.
 |[KY-012](issues/KY-012.md)|Transfer host and handle departures|Rooms|P0|L|11|
 |[KY-013](issues/KY-013.md)|Recover streams across reconnect and restart|Realtime|P0|L|11|
 |[KY-014](issues/KY-014.md)|Restore rooms and expose host controls|Frontend|P0|M|12,13|
-|[KY-015](issues/KY-015.md)|Migrate nonsecret PostgreSQL metadata|Backend|P0|M|10|
+|[KY-015](issues/KY-015.md)|Pin embedded release metadata|Backend|P0|M|10|
 |[KY-016](issues/KY-016.md)|Prepare bilingual word packs|Localization|P0|M|15|
 |[KY-017](issues/KY-017.md)|Publish deterministic rules vectors|Game engine|P0|M|10|
 |[KY-018](issues/KY-018.md)|Implement clue turns and discussion in Go|Game engine|P0|L|17,16|

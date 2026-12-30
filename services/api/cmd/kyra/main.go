@@ -4,13 +4,12 @@ import (
 	"kyra/internal/catalog"
 	"kyra/internal/server"
 	"log"
-	"os"
 )
 
 func main() {
-	packs, err := catalog.Load(os.Getenv("DATABASE_URL"), false)
+	packs, err := catalog.Load()
 	if err != nil {
-		log.Fatal("release metadata unavailable or incompatible")
+		log.Fatal("invalid embedded word pack")
 	}
 	server.Run(server.PackDeal(packs))
 }

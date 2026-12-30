@@ -1,0 +1,18 @@
+[
+  {"civilian": "Dokter", "undercover": "Perawat"},
+  {"civilian": "Koki", "undercover": "Pembuat roti"},
+  {"civilian": "Pilot", "undercover": "Astronaut"},
+  {"civilian": "Guru", "undercover": "Pelatih"},
+  {"civilian": "Pelukis", "undercover": "Pematung"},
+  {"civilian": "Aktor", "undercover": "Penyanyi"},
+  {"civilian": "Polisi", "undercover": "Detektif"},
+  {"civilian": "Petani", "undercover": "Tukang kebun"},
+  {"civilian": "Tukang cukur", "undercover": "Penjahit"},
+  {"civilian": "Fotografer", "undercover": "Sutradara"},
+  {"civilian": "Dokter gigi", "undercover": "Dokter hewan"},
+  {"civilian": "Hakim", "undercover": "Pengacara"},
+  {"civilian": "Arsitek", "undercover": "Insinyur"},
+  {"civilian": "Pramusaji", "undercover": "Kasir"},
+  {"civilian": "Pemadam kebakaran", "undercover": "Paramedis"},
+  {"civilian": "Wartawan", "undercover": "Pembawa berita"}
+]

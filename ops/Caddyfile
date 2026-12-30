@@ -1,0 +1,13 @@
+{
+ admin off
+ auto_https disable_redirects
+ log {
+  level ERROR
+  output discard
+ }
+}
+{$PUBLIC_ORIGIN} {
+ reverse_proxy app:8080 {
+  flush_interval -1
+ }
+}

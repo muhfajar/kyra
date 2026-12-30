@@ -10,3 +10,11 @@ export function translator(locale: "en" | "id"): T {
       String(fields[field] ?? ""),
     );
 }
+
+// Newly added JSON categories remain usable before their translations land.
+export function categoryName(t: T, slug: string) {
+  const key = "category." + slug;
+  return Object.hasOwn(en, key)
+    ? t(key as Key)
+    : slug.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase());
+}

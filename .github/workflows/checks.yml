@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm install --global pnpm@12.4.2
-      - run: sudo apt-get update && sudo apt-get install -y redis-server postgresql postgresql-client
+      - run: npm install --global pnpm@12.10.0
+      - run: sudo apt-get update && sudo apt-get install -y redis-server
       - run: make bootstrap
       - run: make check
       - run: make parity
@@ -29,3 +29,19 @@ jobs:
       - run: make native
       - run: make slice
       - run: make smoke
+      - name: Measure loopback concurrency and rehearse recovery
+        shell: bash
+        run: |
+          mkdir -p .local/evidence
+          make load | grep -E 'rooms, [0-9]+ sockets|^--- PASS: TestLocalLoad' | tee .local/evidence/load.txt
+          make release | grep '^PASS ' | tee .local/evidence/recovery.txt
+          git rev-parse HEAD > .local/evidence/revision.txt
+          docker image inspect kyra:local --format '{{.Id}} {{.Architecture}}' > .local/evidence/image.txt
+          sha256sum services/api/internal/catalog/*/*.json > .local/evidence/packs.txt
+      - run: make audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kyra-qualification
+          path: .local/evidence/*.txt
+          retention-days: 14
+          if-no-files-found: error

@@ -21,7 +21,7 @@ export type Room = {
   code: string;
   hostSeat: number;
   expiresAt: string;
-  settings: { wordLocale: Locale; mrWhite: boolean };
+  settings: { wordLocale: Locale; mrWhite: boolean; categories?: string[] };
   members: { seat: number; displayName: string; active: boolean }[];
   game: null | GameState;
 };
@@ -64,7 +64,7 @@ export async function post<T>(path: string, payload: object): Promise<T> {
 export function subscribe(
   id: string,
   update: (p: Pair | null) => void,
-  end: () => void,
+  end: (expired: boolean) => void,
   presence: (seats: number[]) => void,
   exhausted: () => void,
 ) {
@@ -136,7 +136,7 @@ export function subscribe(
       if (stopped) return;
       update(null);
       if ([4401, 4403, 4410].includes(code)) {
-        end();
+        end(code === 4401);
         return;
       }
       // Failed upgrades hide the HTTP status. A member-only read distinguishes terminal loss from restart.
@@ -148,7 +148,7 @@ export function subscribe(
           });
           if (stopped) return;
           if ([401, 403, 404, 410].includes(res.status)) {
-            end();
+            end(res.status === 401);
             return;
           }
         } catch {}
@@ -192,9 +192,11 @@ export async function command(pair: Pair, action: Action) {
         !(e instanceof ApiError) ||
         e.message !== "STALE_REVISION" ||
         action.type !== "vote" ||
-        attempt >= 2
+        attempt >= 11
       )
         throw e;
+      // Up to eleven peers can advance the same ballot. Spread competing retries.
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * 120));
       const [pub, own] = await Promise.all(
         ["", "/self"].map((suffix) =>
           fetch("/api/v1/" + path + suffix, {

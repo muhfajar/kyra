@@ -1,0 +1,20 @@
+# Optional, in-memory local OTLP to Prometheus bridge. No remote exporters.
+services:
+  app:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+    networks: [state, edge, telemetry]
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.145.0@sha256:a7343f01869071ea3f4c5e1e97df1bb1b3c4d5c77247db80e053a80b9df530c4
+    command: ["--config=/etc/kyra.yaml"]
+    volumes:
+      - ./ops/collector.yaml:/etc/kyra.yaml:ro
+    ports:
+      - "127.0.0.1:${KYRA_METRICS_PORT:-9464}:9464"
+    networks: [telemetry]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  telemetry: {}

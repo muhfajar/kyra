@@ -1,0 +1,14 @@
+[
+  {"civilian": "Tennis", "undercover": "Badminton"},
+  {"civilian": "Basketball", "undercover": "Volleyball"},
+  {"civilian": "Soccer", "undercover": "Futsal"},
+  {"civilian": "Swimming", "undercover": "Diving"},
+  {"civilian": "Surfing", "undercover": "Skateboarding"},
+  {"civilian": "Boxing", "undercover": "Wrestling"},
+  {"civilian": "Baseball", "undercover": "Cricket"},
+  {"civilian": "Marathon", "undercover": "Sprint"},
+  {"civilian": "Golf", "undercover": "Bowling"},
+  {"civilian": "Archery", "undercover": "Darts"},
+  {"civilian": "Skiing", "undercover": "Snowboarding"},
+  {"civilian": "Karate", "undercover": "Judo"}
+]

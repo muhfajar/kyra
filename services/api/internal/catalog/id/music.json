@@ -1,0 +1,13 @@
+[
+  {"civilian": "Piano", "undercover": "Gitar"},
+  {"civilian": "Drum", "undercover": "Rebana"},
+  {"civilian": "Seruling", "undercover": "Trompet"},
+  {"civilian": "Biola", "undercover": "Selo"},
+  {"civilian": "Konser", "undercover": "Karaoke"},
+  {"civilian": "Harpa", "undercover": "Ukulele"},
+  {"civilian": "Saksofon", "undercover": "Klarinet"},
+  {"civilian": "Angklung", "undercover": "Kolintang"},
+  {"civilian": "Gong", "undercover": "Simbal"},
+  {"civilian": "Paduan suara", "undercover": "Orkestra"},
+  {"civilian": "Nina bobo", "undercover": "Lagu kebangsaan"}
+]

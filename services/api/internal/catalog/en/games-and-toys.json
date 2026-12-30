@@ -1,0 +1,14 @@
+[
+  {"civilian": "Chess", "undercover": "Checkers"},
+  {"civilian": "Dominoes", "undercover": "Dice"},
+  {"civilian": "Kite", "undercover": "Balloon"},
+  {"civilian": "Swing", "undercover": "Slide"},
+  {"civilian": "Robot", "undercover": "Puppet"},
+  {"civilian": "Puzzle", "undercover": "Maze"},
+  {"civilian": "Marbles", "undercover": "Jacks"},
+  {"civilian": "Hide and seek", "undercover": "Tag"},
+  {"civilian": "Yo-yo", "undercover": "Spinning top"},
+  {"civilian": "Seesaw", "undercover": "Trampoline"},
+  {"civilian": "Playing cards", "undercover": "Board game"},
+  {"civilian": "Jump rope", "undercover": "Hula hoop"}
+]

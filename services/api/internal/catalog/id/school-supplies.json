@@ -1,0 +1,16 @@
+[
+  {"civilian": "Kertas", "undercover": "Kain"},
+  {"civilian": "Pulpen", "undercover": "Pensil"},
+  {"civilian": "Kapur tulis", "undercover": "Spidol"},
+  {"civilian": "Buku harian", "undercover": "Kalender"},
+  {"civilian": "Peta", "undercover": "Kompas"},
+  {"civilian": "Selotip", "undercover": "Lem"},
+  {"civilian": "Stapler", "undercover": "Klip kertas"},
+  {"civilian": "Penghapus", "undercover": "Rautan"},
+  {"civilian": "Penggaris", "undercover": "Busur derajat"},
+  {"civilian": "Krayon", "undercover": "Pensil warna"},
+  {"civilian": "Buku pelajaran", "undercover": "Buku latihan"},
+  {"civilian": "Papan tulis", "undercover": "Papan pengumuman"},
+  {"civilian": "Map", "undercover": "Binder"},
+  {"civilian": "Amplop", "undercover": "Kartu pos"}
+]
