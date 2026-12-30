@@ -17,6 +17,22 @@ Open [KYRA](http://localhost:8080) and the [operations dashboard](http://localho
 - **Restarting Redis erases all online games and sessions.** `docker compose restart app` keeps Redis running and clients reconnect. `docker compose down` stops the stack and discards online state. Only completed summaries and language preferences remain locally on each device.
 - For a different port, set both `KYRA_PORT` and `PUBLIC_ORIGIN` in .env. The default binds to loopback. Use the [TLS and release guide](docs/release.md) to serve multiple devices from a secure origin.
 
+## Publish only the app to DigitalOcean
+
+The Linux AMD64 image contains the Expo web app and Go server. These commands do not run Compose, start Redis or publish a Redis image. With Docker Buildx, Make, Git and [doctl](https://docs.digitalocean.com/reference/doctl/how-to/install/) installed, use an existing [DigitalOcean Container Registry](https://docs.digitalocean.com/products/container-registry/getting-started/quickstart/#push-to-your-registry).
+
+```sh
+make app-image                              # optional local build, no login needed
+doctl auth init                             # once per workstation
+make publish-docr DOCR_REGISTRY=my-registry
+```
+
+Replace `my-registry` with the registry name alone. The publish target builds from the current working tree, logs Docker in with 15-minute registry credentials and pushes `registry.digitalocean.com/my-registry/kyra:<full-git-sha>`. Use a clean checkout for releases. Set `DOCR_TAG=preview-1` for a separate development tag. Reusing a tag replaces its destination.
+
+For GitHub Actions, configure the repository variable `DOCR_REGISTRY` and secret `DIGITALOCEAN_ACCESS_TOKEN` with permission to obtain registry push credentials. Choose **Actions → Publish KYRA to DigitalOcean → Run workflow** on the desired branch. Only manual runs publish. The run summary shows the image reference.
+
+Publishing uploads the image. To run it, follow the [App Platform settings](docs/release.md#digitalocean-app-platform) for the external Redis connection, origin and session secret.
+
 ## Edit Undercover word pairs
 
 Online and Pass & Play share [Indonesian](services/api/internal/catalog/id/) and [English](services/api/internal/catalog/en/) word banks. Each has 300 pairs across 20 category files.

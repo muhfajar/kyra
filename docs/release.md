@@ -17,6 +17,20 @@ Open [KYRA](http://localhost:8080). The production binary serves Expo, the gener
 
 The local stack chooses an ephemeral digest key in Redis if SESSION_DIGEST_KEY is empty. For staging supply an independent random key with at least 32 bytes through the deployment secret store. Keep it stable across compatible app updates. Key rotation invalidates sessions. Leave secrets out of images, logs, version control and rendered Compose reports. The cookies, rooms, receipts and live secrets follow [these deadlines](storage.md). No disk database or migration job is needed.
 
+## DigitalOcean App Platform
+
+After [publishing KYRA](../README.md#publish-only-the-app-to-digitalocean), [deploy from DigitalOcean Container Registry](https://docs.digitalocean.com/products/app-platform/how-to/deploy-from-container-images/). Select repository `kyra` and the published commit tag. Create one web service with one instance and HTTP port `8080`. Route the entire origin including `/api/v1/` to it. Let the platform terminate TLS. Keep the operations listener disabled.
+
+Set the following runtime variables on the service.
+
+| Name | Setting |
+|---|---|
+| `PUBLIC_ORIGIN` | Exact browser origin such as `https://play.example.com`, without a trailing slash. Update it if the hostname changes. |
+| `REDIS_URL` | Encrypted secret for an existing private Redis-compatible endpoint, e.g. `rediss://user:encoded-password@redis.example.com:25061/0`. Use a trusted TLS certificate and URL-encode credentials. |
+| `SESSION_DIGEST_KEY` | Encrypted secret generated once with `openssl rand -hex 32`. Preserve it across deployments. |
+
+No Redis service is provisioned by the publish workflow. Allow the app to reach the external endpoint and apply the temporary-state and logging requirements above. Use HTTP readiness path `/api/v1/health/ready` to check connectivity. The process-only check is `/api/v1/health/live`. Confirm the home page loads over HTTPS and a guest can join via WebSocket before directing players to the service.
+
 ## HTTPS and WebSockets
 
 The optional [HTTPS overlay](../compose.tls.yaml) replaces the app port mapping with a Caddy proxy. The operations port stays local. For a local rehearsal, start without PUBLIC_ORIGIN in .env or explicitly set it to https://localhost:18444. Local Caddy uses a private CA. The automated test pins the temporary public key in an isolated browser and leaves system trust unchanged.

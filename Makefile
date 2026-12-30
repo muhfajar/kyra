@@ -50,3 +50,17 @@ release:
 audit:
 	cd apps/client && pnpm audit
 	cd services/api && go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+
+# DigitalOcean App Platform runs Linux AMD64. Build the app directly, without Compose.
+.PHONY: app-image publish-docr
+app-image publish-docr: export DOCR_TAG ?= $(shell git rev-parse HEAD)
+app-image:
+	docker buildx build --platform linux/amd64 --provenance=false --load --tag "kyra:$$DOCR_TAG" .
+
+publish-docr:
+	@case "$$DOCR_REGISTRY" in ''|-*|*[!a-z0-9-]*) echo "Set DOCR_REGISTRY to your registry name only" >&2; exit 1;; esac
+	@command -v doctl >/dev/null || { echo "Install doctl and run doctl auth init" >&2; exit 1; }
+	$(MAKE) app-image
+	doctl registries login "$$DOCR_REGISTRY" --expiry-seconds 900
+	docker tag "kyra:$$DOCR_TAG" "registry.digitalocean.com/$$DOCR_REGISTRY/kyra:$$DOCR_TAG"
+	docker push "registry.digitalocean.com/$$DOCR_REGISTRY/kyra:$$DOCR_TAG"
