@@ -107,7 +107,7 @@ make demo
 
 The automated slice creates synthetic local screenshots in .local/screens. Do not capture real player data. [OpenAPI and JSON Schema](contracts/v1/openapi.json) cover the implemented v1 subset. See [M2 implementation and privacy notes](docs/online.md) for tests, release checks, expiry and observability.
 
-For separate service development use `make dev`. The API reads LISTEN_ADDR, PUBLIC_ORIGIN, SESSION_DIGEST_KEY, WEB_DIR and REDIS_URL. The script supplies disposable values on loopback. See [release checks and rollback](docs/release.md).
+For separate service development use `make dev`. The API reads LISTEN_ADDR, PUBLIC_ORIGIN, SESSION_DIGEST_KEY, WEB_DIR and either REDIS_URL or REDIS_HOST. The script supplies disposable values on loopback. See [release checks and rollback](docs/release.md).
 
 ## Planning documents
 

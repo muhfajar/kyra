@@ -25,7 +25,8 @@ services:
         condition: service_healthy
     environment:
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_URL: ${REDIS_URL:-}
       SESSION_DIGEST_KEY: ${SESSION_DIGEST_KEY:-}
       OPS_ADDR: :9090
       KYRA_EPHEMERAL_KEY: "1"

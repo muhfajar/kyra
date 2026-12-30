@@ -6,9 +6,12 @@ import (
 	"github.com/redis/go-redis/v9"
 	"log"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -45,9 +48,31 @@ func (s *Server) ready(ctx context.Context) bool {
 	key, err := s.db.Get(ctx, bootstrapKey).Result()
 	return err == nil && key == string(s.key)
 }
+
+// A full URL takes precedence so host defaults cannot override TLS or credentials.
+func redisOptions(rawURL, host string) (*redis.Options, error) {
+	if rawURL != "" {
+		return redis.ParseURL(rawURL)
+	}
+	invalid := errors.New("invalid REDIS_HOST")
+	if host == "" || strings.ContainsAny(host, "/@?# \t\r\n") {
+		return nil, invalid
+	}
+	port := "6379"
+	if strings.Contains(host, ":") && net.ParseIP(host) == nil {
+		var err error
+		host, port, err = net.SplitHostPort(host)
+		n, parseErr := strconv.ParseUint(port, 10, 16)
+		if err != nil || host == "" || parseErr != nil || n == 0 {
+			return nil, invalid
+		}
+	}
+	return &redis.Options{Network: "tcp", Addr: net.JoinHostPort(host, port)}, nil
+}
+
 func Run(source DealSource) {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
-	opts, err := redis.ParseURL(os.Getenv("REDIS_URL"))
+	opts, err := redisOptions(os.Getenv("REDIS_URL"), os.Getenv("REDIS_HOST"))
 	origin, key := os.Getenv("PUBLIC_ORIGIN"), os.Getenv("SESSION_DIGEST_KEY")
 	auto := key == "" && os.Getenv("KYRA_EPHEMERAL_KEY") == "1"
 	if err != nil || (!auto && len(key) < 32) || !validOrigin(origin) || os.Getenv("LISTEN_ADDR") == "" || os.Getenv("WEB_DIR") == "" {

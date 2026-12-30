@@ -15,6 +15,8 @@ const opts = { baseURL: origin, ignoreHTTPSErrors: true, timeout: 6000 };
 const env = {
   ...process.env,
   KYRA_TAG: "local",
+  REDIS_HOST: "redis",
+  REDIS_URL: "",
   PUBLIC_ORIGIN: origin,
   KYRA_OPS_PORT: "19090",
   KYRA_HTTPS_BIND: "127.0.0.1:18444",

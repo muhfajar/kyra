@@ -26,7 +26,8 @@ Set the following runtime variables on the service.
 | Name | Setting |
 |---|---|
 | `PUBLIC_ORIGIN` | Exact browser origin such as `https://play.example.com`, without a trailing slash. Update it if the hostname changes. |
-| `REDIS_URL` | Encrypted secret for an existing private Redis-compatible endpoint, e.g. `rediss://user:encoded-password@redis.example.com:25061/0`. Use a trusted TLS certificate and URL-encode credentials. |
+| `REDIS_URL` | Encrypted secret for an existing private Redis-compatible endpoint, e.g. `rediss://user:encoded-password@redis.example.com:25061/0`. Use a trusted TLS certificate and URL-encode credentials. Takes precedence over `REDIS_HOST`. |
+| `REDIS_HOST` | Alternative for plain TCP on a trusted local network. Accepts a hostname or IP with an optional port, e.g. `redis:6379`. Defaults to port 6379 and database 0. Leave unset when using a managed TLS endpoint. |
 | `SESSION_DIGEST_KEY` | Encrypted secret generated once with `openssl rand -hex 32`. Preserve it across deployments. |
 
 No Redis service is provisioned by the publish workflow. Allow the app to reach the external endpoint and apply the temporary-state and logging requirements above. Use HTTP readiness path `/api/v1/health/ready` to check connectivity. The process-only check is `/api/v1/health/live`. Confirm the home page loads over HTTPS and a guest can join via WebSocket before directing players to the service.
