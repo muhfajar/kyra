@@ -7,7 +7,7 @@ overrides:
   tar: 8.2.2
   semver: 7.8.6
   'minimatch@>=9': 11.0.25
-  'glob@>=13': 14.0.6
+  'glob@>=13': 15.0.20
   image-size: 2.0.3
   decode-uri-component: 0.5.1
 patchedDependencies:
