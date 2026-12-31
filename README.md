@@ -1,6 +1,17 @@
 # KYRA · Undercover
 
-KYRA is a bilingual social deduction party game for groups of 6–12. Ship Undercover on the web first with a shared Expo client. Online groups use separate devices and a Go authority. Pass & Play runs entirely on one device. No accounts, login, ads, purchases or subscriptions. Only the last 50 completed games stay on the device.
+KYRA is a bilingual social deduction party game for groups of 6–12. The shared Expo client supports online play on Cloudflare Workers with Durable Objects or Go with Redis. Pass & Play runs entirely on one device. No accounts, login, ads, purchases or subscriptions. Only the last 50 completed games stay on the device.
+
+## Run on Cloudflare Workers
+
+Use Node from `.node-version`, pnpm 12.10.0 and Make. From the repository root run
+
+```sh
+make worker-setup
+make worker-dev
+```
+
+Open [localhost:8787](http://localhost:8787). One Worker serves the Expo PWA, REST API and WebSockets. Durable Objects manage temporary state. This target requires no Redis, Go runtime or Docker. See the [Cloudflare guide](docs/cloudflare.md) for tests, deployment and recovery retention.
 
 ## Run everything with Docker Compose
 
@@ -95,6 +106,8 @@ make demo
 |---|---|
 |`make check`|Go formatting, vet, unit tests, TypeScript, Prettier, v1 schema and privacy fixtures|
 |`make integration`|Disposable Redis, race detector, concurrent votes, expiry, host election, recovery, canaries and local OTLP collector|
+|`make soak-smoke`|Three synthetic rooms with repeated ties, slow reads, host transfers, reconnects and cleanup checks|
+|`make soak`|[M5 resilience test](docs/soak.md) with four hours of traffic, natural expiry and a resource report|
 |`make slice`|Two-window games with transfer, two ties, Civilian victory, White guess after reload and scripted demo seats. Use `HEADED=1 make slice` to watch.|
 |`make smoke`|Production Go executable, six browser contexts, random deal through results on loopback port 18081|
 |`make parity`|Go and TypeScript projections, invalid actions and seeded games|

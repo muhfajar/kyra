@@ -19,6 +19,26 @@ export WEB_DIR="$root/apps/client/dist"
 for i in {1..100}; do [[ -S "$work/db.sock" ]] && break; sleep .05; done
 test -S "$work/db.sock"
 cd services/api
+if [[ "$mode" = soak || "$mode" = soak-smoke ]]; then
+ out="$root/.local/$mode"
+ mkdir -p "$out"
+ export KYRA_SOAK_DIR="$out" KYRA_SOAK_SOCKET="$work/db.sock" KYRA_SOAK_MODE="$mode"
+ export KYRA_SOAK_REVISION="$(git rev-parse HEAD)"
+ if [[ -n ${SOAK_BASELINE:-} && $SOAK_BASELINE != /* ]]; then
+  export SOAK_BASELINE="$root/$SOAK_BASELINE"
+ fi
+ echo "Synthetic $mode evidence: $out"
+ touch "$work/started"
+ rc=0
+ go test -timeout 5h -count=1 -v -run '^TestRoomSoak$' ./internal/server || rc=$?
+ if [[ "$out/summary.json" -nt "$work/started" && -f "$out/trend.jsonl" ]]; then
+  python3 "$root/scripts/soak_report.py" "$out" > "$out/report.md"
+  if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+   cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+  fi
+ fi
+ exit "$rc"
+fi
 if [[ "$mode" = integration ]]; then
  KYRA_INTEGRATION=1 go test -race -count=1 ./...
  exit

@@ -1,0 +1,16 @@
+{
+  "name": "kyra-worker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.10.0",
+  "scripts": {
+    "check": "node catalog.mjs && tsc --noEmit",
+    "dev": "wrangler dev --local --port 8787",
+    "deploy:worker": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261229.1",
+    "typescript": "~5.9.2",
+    "wrangler": "4.177.0"
+  }
+}

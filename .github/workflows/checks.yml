@@ -24,7 +24,24 @@ jobs:
       - run: make check
       - run: make parity
       - run: make integration
+      - run: make soak-smoke
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('.local/soak-smoke/summary.json') != ''
+        with:
+          name: kyra-soak-smoke
+          path: |
+            .local/soak-smoke/summary.json
+            .local/soak-smoke/report.md
+            .local/soak-smoke/trend.jsonl
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error
       - run: cd apps/client && pnpm exec playwright install --with-deps chromium
+      - run: cd services/worker && pnpm install --frozen-lockfile && pnpm audit
+      - run: make worker-test
+        env:
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"
       - run: make offline
       - run: make native
       - run: make slice

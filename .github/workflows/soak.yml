@@ -1,0 +1,32 @@
+name: KYRA four-hour soak
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 315
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - run: sudo apt-get update && sudo apt-get install -y redis-server
+      - run: make soak
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kyra-soak-${{ github.sha }}
+          path: |
+            .local/soak/summary.json
+            .local/soak/report.md
+            .local/soak/trend.jsonl
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error

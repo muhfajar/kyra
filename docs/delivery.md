@@ -10,7 +10,7 @@ Proposed planning ranges assume two Go engineers, two client engineers, shared Q
 |M2 Online game|Iterations 3–5|011–022, 031, 033|A group finishes both White variants in real browsers, transfers host, reconnects, and expires an idle room. Telemetry and negative tests pass.|
 |M3 Offline and bilingual web|Iterations 4–6|023–030|Install once, cold-launch offline, finish in both languages, verify local cap and match both engines.|
 |M4 Release|Iterations 7–8|032, 034–037|Staging matrix passes, operations rehearse rollback and approve web rollout.|
-|M5 Follow-up|After launch|038|Four-hour synthetic soak with memory and cleanup report.|
+|M5 Follow-up|After launch|038|[Four-hour synthetic soak](soak.md) with memory and cleanup report.|
 
 P0 blocks the owning milestone. P1 is committed release work that may move within the plan. P2 is follow-up. No fixed product requirement is optional. Size by combined implementation and verification effort. S is a small localized change, M one bounded component, L an integrated feature, XL requires decomposition before scheduling. Use weights 1, 2, 4 and 8 respectively.
 

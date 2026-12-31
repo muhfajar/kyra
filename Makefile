@@ -10,6 +10,18 @@ packs:
 	node apps/client/scripts/packs.cjs --update
 web:
 	cd apps/client && pnpm build
+.PHONY: worker-setup worker-dev worker-check worker-test worker-deploy
+worker-setup:
+	cd apps/client && pnpm install --frozen-lockfile
+	cd services/worker && pnpm install --frozen-lockfile
+worker-dev: web
+	cd services/worker && pnpm dev
+worker-check: web
+	cd services/worker && pnpm check && pnpm exec wrangler deploy --dry-run
+worker-test: worker-check
+	bash scripts/worker-test.sh
+worker-deploy: worker-check
+	cd services/worker && pnpm deploy:worker
 dev: web
 	bash scripts/run.sh dev
 check:
@@ -18,6 +30,9 @@ check:
 	node tests/contracts.mjs
 integration:
 	bash scripts/run.sh integration
+.PHONY: soak soak-smoke
+soak soak-smoke:
+	bash scripts/run.sh $@
 slice: web
 	bash scripts/run.sh slice
 

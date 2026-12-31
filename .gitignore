@@ -9,3 +9,6 @@ dist/
 playwright-report/
 test-results/
 .pnpm-store/
+.wrangler/
+.dev.vars*
+services/worker/catalog.generated.json
