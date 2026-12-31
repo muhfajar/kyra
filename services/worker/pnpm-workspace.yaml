@@ -3,6 +3,6 @@ allowBuilds:
   workerd: true
   sharp: false
 overrides:
-  miniflare>ws: 8.23.2
+  miniflare>ws: 8.23.4
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-types@5.20261229.1'
