@@ -22,7 +22,20 @@ make worker-test
 
 The test target rebuilds the web app, verifies both catalog packs, type-checks the Worker and runs a Wrangler deployment dry run. It starts an isolated runtime on port 8791, checks private views, idempotency, origin rejection, reconnect, host transfer, one-minute host election, Mr. White and offline reload. Six isolated browser contexts then complete a randomly dealt online game. The temporary test store is removed on exit. Use `make worker-check` for the build and dry run alone.
 
-## Deploy
+## Automatic deployment from GitHub
+
+On each push to `main`, [KYRA Undercover](../.github/workflows/checks.yml) calls the [Cloudflare deployment workflow](../.github/workflows/deploy-cloudflare.yml) after the verification job succeeds. Pull requests, tags and other branches run checks only. Deployments run one at a time. The job checks the current tip of `main` before publishing and skips superseded commits.
+
+Before the first push, confirm that the Worker name `kyra` is available or belongs to this project in the target Cloudflare account. Set up the account's `workers.dev` subdomain in Workers & Pages if needed. Add these two **repository secrets** under [Settings → Secrets and variables → Actions](https://github.com/muhfajar/kyra/settings/secrets/actions).
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | In Cloudflare, open Account API tokens, create a token with the **Edit Cloudflare Workers** template and scope it to the deployment account. Copy the generated token value. See [Cloudflare's GitHub Actions instructions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/). |
+| `CLOUDFLARE_ACCOUNT_ID` | Copy the [account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/) for that same account from Workers & Pages. The zone ID is a different identifier. |
+
+Only the final Wrangler publish step receives these credentials. Keep them out of the Expo client and Worker runtime. If a secret is missing, add it and rerun the failed job for the current `main` commit in GitHub Actions. Review the deployment URL in the Wrangler output.
+
+## Deploy from a workstation
 
 Authenticate Wrangler with the Cloudflare account that should own KYRA. Check the account and the Worker name before publishing. The default name is `kyra`. Change `name` in [wrangler.jsonc](../services/worker/wrangler.jsonc) if another app already uses that name.
 
@@ -43,4 +56,4 @@ Check `/api/v1/health/live` and `/api/v1/health/ready` on the deployed host for 
 - **Retention boundary.** The live store clears secret game fields at game end and deletes expired room records. Cloudflare [SQLite point-in-time recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) can retain earlier data for up to 30 days. The 24-hour session limit controls application access. It cannot guarantee physical erasure of backup history in 24 hours.
 - The single object keeps cross-room membership atomic and has [per-object capacity limits](https://developers.cloudflare.com/durable-objects/platform/limits/). Load-test before opening high-volume traffic. The Go and Redis M5 soak and telemetry cover that deployment only. Use Cloudflare metrics to monitor Worker failures, Durable Object latency and usage.
 
-The existing Docker and DigitalOcean targets continue to use the Go server and Redis. The Cloudflare checks in GitHub Actions run locally on the runner and never deploy.
+The existing Docker and DigitalOcean targets continue to use the Go server and Redis. DigitalOcean publishing remains manual through **Actions → Publish KYRA to DigitalOcean → Run workflow**.

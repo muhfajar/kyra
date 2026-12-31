@@ -13,6 +13,8 @@ make worker-dev
 
 Open [localhost:8787](http://localhost:8787). One Worker serves the Expo PWA, REST API and WebSockets. Durable Objects manage temporary state. This target requires no Redis, Go runtime or Docker. See the [Cloudflare guide](docs/cloudflare.md) for tests, deployment and recovery retention.
 
+Pushes to `main` automatically deploy to Cloudflare after CI passes. Configure the [two GitHub Actions secrets](docs/cloudflare.md#automatic-deployment-from-github) before the first deployment. DigitalOcean publishing stays manual.
+
 ## Run everything with Docker Compose
 
 Use Docker Compose v2.24.4 or later. From the repository root run
