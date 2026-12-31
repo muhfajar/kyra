@@ -16,8 +16,9 @@ worker-setup:
 	cd services/worker && pnpm install --frozen-lockfile
 worker-dev: web
 	cd services/worker && pnpm dev
+worker-check worker-deploy: export KYRA_WEB_BUILT := 1
 worker-check: web
-	cd services/worker && pnpm check && pnpm exec wrangler deploy --dry-run
+	cd services/worker && pnpm check && pnpm deploy:worker --dry-run
 worker-test: worker-check
 	bash scripts/worker-test.sh
 worker-deploy: worker-check

@@ -18,8 +18,7 @@ if curl -s --max-time 1 "$PUBLIC_ORIGIN" >/dev/null; then
   exit 1
 fi
 (
-  cd services/worker
-  exec node_modules/.bin/wrangler dev --local --port 8791 --persist-to "$work/state"
+  exec services/worker/node_modules/.bin/wrangler dev --local --port 8791 --persist-to "$work/state"
 ) >"$work/runtime.log" 2>&1 &
 server=$!
 for i in {1..120}; do
