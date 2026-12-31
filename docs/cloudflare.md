@@ -33,7 +33,9 @@ Before the first push, confirm that the Worker name `kyra` is available or belon
 | `CLOUDFLARE_API_TOKEN` | In Cloudflare, open Account API tokens, create a token with the **Edit Cloudflare Workers** template and scope it to the deployment account. Copy the generated token value. See [Cloudflare's GitHub Actions instructions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/). |
 | `CLOUDFLARE_ACCOUNT_ID` | Copy the [account ID](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/) for that same account from Workers & Pages. The zone ID is a different identifier. |
 
-Only the final Wrangler publish step receives these credentials. Keep them out of the Expo client and Worker runtime. If a secret is missing, add it and rerun the failed job for the current `main` commit in GitHub Actions. Review the deployment URL in the Wrangler output.
+The deployment job checks that both names are available before installing dependencies. Only the Wrangler publish step receives their values. Keep them out of the Expo client and Worker runtime. If either is missing, open the repository secrets link above, add each missing entry under **Actions → Secrets → New repository secret**, then rerun the failed job for the current `main` commit. Variables, Codespaces secrets and Dependabot secrets do not populate these inputs.
+
+After publishing, the runner checks that the live HTML matches the Expo export and both health endpoints report `ok`. It retries during propagation and writes the verified URL and commit to the job summary. If the public hostname changes, update `ORIGIN` in the [deployment workflow](../.github/workflows/deploy-cloudflare.yml).
 
 ## Deploy from a workstation
 
