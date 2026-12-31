@@ -35,11 +35,17 @@ Before the first push, confirm that the Worker name `kyra` is available or belon
 
 The deployment job checks that both names are available before installing dependencies. Only the Wrangler publish step receives their values. Keep them out of the Expo client and Worker runtime. If either is missing, open the repository secrets link above, add each missing entry under **Actions → Secrets → New repository secret**, then rerun the failed job for the current `main` commit. Variables, Codespaces secrets and Dependabot secrets do not populate these inputs.
 
-After publishing, the runner checks that the live HTML matches the Expo export and both health endpoints report `ok`. It retries during propagation and writes the verified URL and commit to the job summary. If the public hostname changes, update `ORIGIN` in the [deployment workflow](../.github/workflows/deploy-cloudflare.yml).
+GitHub Actions deploys to `kyra.weeknd-dev.workers.dev`. The [verification script](../scripts/verify-worker.mjs) requires the exact Cloudflare Access login redirect for unauthenticated requests to the homepage, service worker and both health endpoints. This checks protection only. For authenticated checks, create a [service token](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/) with a Service Auth policy scoped to this Access application. Save both `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` as GitHub Actions secrets. The runner then also compares the deployed HTML and service worker with the export and checks both health responses. A partial token configuration fails the job.
+
+### Second account
+
+Cloudflare Workers Builds deploys `main` to `kyra.muhfajar.workers.dev` independently. Use the repository root, leave the build command empty and set the deploy command to `npx wrangler deploy`. The root configuration invokes [the build script](../scripts/build-worker.sh). Each account owns its own rooms and sessions.
+
+Enable [Cloudflare Access for the production workers.dev route](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in **each** account. Verify each hostname separately in a signed-out browser, then sign in to check the application and API. GitHub's verification covers only the first account.
 
 ## Deploy from a workstation
 
-Authenticate Wrangler with the Cloudflare account that should own KYRA. Check the account and the Worker name before publishing. The default name is `kyra`. Change `name` in [wrangler.jsonc](../services/worker/wrangler.jsonc) if another app already uses that name.
+Authenticate Wrangler with the Cloudflare account that should own KYRA. Check the account and the Worker name before publishing. The default name is `kyra`. Change `name` in [wrangler.jsonc](../wrangler.jsonc) if another app already uses that name.
 
 ```sh
 (cd services/worker && pnpm exec wrangler login && pnpm exec wrangler whoami)
@@ -48,7 +54,7 @@ make worker-deploy
 
 Wrangler uploads the client assets and the Worker together and applies the initial SQLite-backed Durable Object migration. Keep the migration history when making future changes. Use the HTTPS URL Wrangler prints or attach a custom domain in Workers & Pages. No separate Pages project, database provisioning, Redis URL, session secret, or public API URL is required. The `GAME` and `ASSETS` bindings are declared in the configuration. Authentication belongs to the deploying environment only.
 
-Check `/api/v1/health/live` and `/api/v1/health/ready` on the deployed host for HTTP 200 and `{"status":"ok"}`. Verify a private game with six isolated sessions, reload one participant and try Pass & Play in airplane mode after the service worker activates. Keep existing Go rooms on their original origin until they drain. Cloudflare and Go have independent sessions and room directories. A hostname change also creates a separate browser storage origin for local history.
+After signing in, check `/api/v1/health/live` and `/api/v1/health/ready` on the deployed host for HTTP 200 and `{"status":"ok"}`. Verify a private game with six isolated sessions, reload one participant and try Pass & Play in airplane mode after the service worker activates. Keep existing Go rooms on their original origin until they drain. Cloudflare and Go have independent sessions and room directories. A hostname change also creates a separate browser storage origin for local history.
 
 ## State and privacy
 
