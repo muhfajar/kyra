@@ -9,9 +9,42 @@
     "run_worker_first": true,
     "not_found_handling": "single-page-application",
   },
-  "build": { "command": "bash scripts/build-worker.sh" },
-  "durable_objects": {
-    "bindings": [{ "name": "GAME", "class_name": "GameHub" }],
+  "build": {
+    "command": "bash scripts/build-worker.sh"
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameHub"] }],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GAME",
+        "class_name": "GameHub"
+      }
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "GameHub"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "issues": {
+      "enabled": true
+    }
+  }
 }
